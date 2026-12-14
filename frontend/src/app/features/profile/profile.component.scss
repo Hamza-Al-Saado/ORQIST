@@ -1,0 +1,14 @@
+.profile-page { display: grid; gap: var(--space-5); max-width: 1100px; margin-inline: auto; }
+.profile-hero, .profile-card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.profile-hero { display: flex; align-items: center; gap: 1rem; padding: 1.5rem; background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)), var(--color-surface)); }
+.avatar { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 22px; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); color: #fff; font-size: 1.25rem; font-weight: 700; }
+.eyebrow { color: var(--color-primary); font-size: .7rem; font-weight: 700; letter-spacing: .08em; }
+h1 { margin: .25rem 0; font-size: 1.4rem; } p, dt { color: var(--color-text-secondary); }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.profile-card { padding: 1.25rem; }
+.profile-card header { display: flex; align-items: flex-start; gap: .7rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+.profile-card header app-icon { color: var(--color-primary); } h2 { font-size: 1rem; } .profile-card header p { margin-top: .2rem; font-size: var(--text-small); }
+dl { display: grid; gap: 0; margin-top: .5rem; } dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--color-border); } dt, dd { font-size: var(--text-small); } dd { overflow-wrap: anywhere; }
+.role-badge { padding: .3rem .6rem; border-radius: 99px; color: var(--color-primary); background: var(--color-primary-light); font-weight: 600; } .mono { font-family: monospace; font-size: .75rem; }
+.logout-button { display: flex; align-items: center; gap: .4rem; margin-top: 1rem; min-height: 40px; padding: .5rem .8rem; border: 1px solid color-mix(in srgb, var(--color-danger) 30%, var(--color-border)); border-radius: var(--radius-md); background: transparent; color: var(--color-danger); font: inherit; font-size: var(--text-small); cursor: pointer; }
+@media (max-width: 760px) { .profile-grid { grid-template-columns: 1fr; } .profile-hero { padding: 1rem; } dl div { grid-template-columns: 1fr; gap: .3rem; } }

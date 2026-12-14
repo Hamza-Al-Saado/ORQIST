@@ -1,0 +1,381 @@
+<div class="initiatives-container">
+
+    <app-items-toolbar
+        createButtonLabel="New Initiative"
+        [aiActionLabel]="auth.canAccessAi() ? 'Generate with ORQIST' : ''"
+        searchPlaceholder="Search initiatives..."
+        [searchValue]="initiativeSearch"
+        [viewMode]="viewMode"
+        filterLabel="Advanced Search"
+        [filterActive]="hasActiveFilters"
+        [filterExpanded]="showAdvancedFilters"
+        (viewModeChange)="onChangeView($event)"
+        (search)="onInitiativeSearch($event)"
+        (filter)="toggleFilters()"
+        (aiAction)="generateInitiativeWithOrqai()"
+        (create)="openCreateInitiativeModal()">
+    </app-items-toolbar>
+
+    @if (showAdvancedFilters) {
+        <section class="filters-panel" aria-label="Advanced initiative search">
+            <div class="filters-heading"><div><span>ADVANCED SEARCH</span><strong>Refine initiatives</strong></div>@if (hasActiveFilters) { <button type="button" class="clear-filters" (click)="clearFilters()"><app-icon name="filter-off" size="sm"></app-icon>Clear all filters</button> }</div>
+            <div class="filter-controls">
+                <div class="filter-field"><span>Assigned user</span><app-dropdown [closeOnMenuClick]="true"><button type="button" class="filter-trigger" dropdownTrigger><app-icon name="user" size="sm"></app-icon><span>{{ filterLabel(users, assignedToFilter, 'All users') }}</span><app-icon name="chevron-down" size="sm"></app-icon></button><div dropdownMenu><button type="button" class="filter-option" (click)="setFilter('assignedTo', '')">All users</button>@for (user of users; track user.id) { <button type="button" class="filter-option" [class.selected]="assignedToFilter === user.id" (click)="setFilter('assignedTo', user.id)">{{ user.name }}</button> }</div></app-dropdown></div>
+                <div class="filter-field"><span>Status</span><app-dropdown [closeOnMenuClick]="true"><button type="button" class="filter-trigger" dropdownTrigger><app-icon name="flag" size="sm"></app-icon><span>{{ filterLabel(statuses, statusFilter, 'All statuses') }}</span><app-icon name="chevron-down" size="sm"></app-icon></button><div dropdownMenu><button type="button" class="filter-option" (click)="setFilter('status', '')">All statuses</button>@for (status of statuses; track status.id) { <button type="button" class="filter-option" [class.selected]="statusFilter === status.id" (click)="setFilter('status', status.id)">{{ status.name }}</button> }</div></app-dropdown></div>
+            </div>
+        </section>
+    }
+
+    @if (isLoadingInitiatives) {
+        <app-list-skeleton [mode]="viewMode" [count]="8"></app-list-skeleton>
+    }
+
+    @if (loadingInitiativesError) {
+        <app-error-state [message]="loadingInitiativesError" title="Initiatives could not be loaded" (retry)="loadInitiatives()"></app-error-state>
+    }
+
+    @if (!isLoadingInitiatives && !loadingInitiativesError && initiatives.length === 0 && !hasActiveFilters && !initiativeSearch) {
+        <app-empty-state
+            icon="rocket"
+            title="Create your first initiative"
+            description="Turn a strategic goal into an organized initiative, then connect tasks, owners, dates, and progress in one place."
+            buttonText="Create Initiative"
+            (action)="openCreateInitiativeModal()">
+        </app-empty-state>
+    }
+    @if (!isLoadingInitiatives && !loadingInitiativesError && filteredInitiatives.length === 0 && (hasActiveFilters || initiativeSearch)) {
+        <app-empty-state icon="search" title="No matching initiatives" description="Try changing the search or clearing the selected filters."></app-empty-state>
+    }
+
+    <div class="initiatives-list" [ngClass]="viewMode" *ngIf="viewMode === 'grid' && !isLoadingInitiatives && !loadingInitiativesError && filteredInitiatives.length > 0">
+
+        <app-work-item-card
+            *ngFor="let initiative of filteredInitiatives"
+            [workItem]="initiative"
+            itemType="initiative"
+            [statusLabel]="getCardStatusName(initiative.statusId || '')"
+            [assignedToLabel]="getCardUserName(initiative.assignedToId || '')"
+            [selected]="selectedInitiative?.id === initiative.id"
+            (selectedChange)="selectInitiative($event)">
+        </app-work-item-card>
+
+    </div>
+
+    <app-data-table
+        *ngIf="viewMode === 'list' && !isLoadingInitiatives && !loadingInitiativesError && filteredInitiatives.length > 0"
+        title="Initiatives"
+        [rows]="filteredInitiatives"
+        [columns]="tableColumns"
+        [selectedRowId]="selectedInitiative?.id || null"
+        (rowSelected)="selectInitiative($event)">
+        <ng-template appDataTableCell="name" let-initiative>
+            <div class="initiative-name">
+                {{ initiative.name }}
+            </div>
+        </ng-template>
+
+        <ng-template appDataTableCell="progress" let-initiative>
+            <div class="progress-wrapper">
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="initiative.progress"></div>
+                </div>
+                <span>{{ initiative.progress | number:'1.0-1' }}%</span>
+            </div>
+        </ng-template>
+
+        <ng-template appDataTableCell="startDate" let-initiative>
+            {{ initiative.startDate | date:'dd MMM yyyy' }}
+        </ng-template>
+
+        <ng-template appDataTableCell="endDate" let-initiative>
+            {{ initiative.endDate | date:'dd MMM yyyy' }}
+        </ng-template>
+    </app-data-table>
+
+    @if (!isLoadingInitiatives && !loadingInitiativesError && totalCount > 0) {
+        <nav class="pagination" aria-label="Initiatives pagination"><span>Showing {{ (pageNumber - 1) * pageSize + 1 }}–{{ pageEnd }} of {{ totalCount }}</span><div><button type="button" [disabled]="pageNumber === 1" (click)="goToPage(pageNumber - 1)" aria-label="Previous page"><app-icon name="chevron-left" size="sm"></app-icon></button>@for (page of pageNumbers; track page) { <button type="button" [class.active]="page === pageNumber" [attr.aria-current]="page === pageNumber ? 'page' : null" (click)="goToPage(page)">{{ page }}</button> }<button type="button" [disabled]="pageNumber === totalPages" (click)="goToPage(pageNumber + 1)" aria-label="Next page"><app-icon name="chevron-right" size="sm"></app-icon></button></div></nav>
+    }
+
+    @if (selectedInitiative; as initiative) {
+        <aside class="selection-dock" aria-label="Selected initiative actions" (appClickOutside)="clearInitiativeSelection()">
+            <div class="selected-item"><span class="selection-check"><app-icon name="check" size="sm"></app-icon></span><div><small>Selected initiative</small><strong>{{ initiative.name }}</strong></div></div>
+            @if (auth.canAccessAi()) {
+                <div class="dock-actions ai-actions"><span class="ai-label"><img src="images/ORQAI.png" alt="">Ask ORQIST</span><button type="button" (click)="openOrqaiForTasks(initiative)"><app-icon name="sparkles" size="sm"></app-icon>Generate tasks</button><button type="button" (click)="openOrqaiForRisks(initiative)"><app-icon name="shield-exclamation" size="sm"></app-icon>Analyze risks</button></div>
+                <span class="dock-divider"></span>
+            }
+            <div class="dock-actions"><a class="dock-link" [routerLink]="['/initiatives', initiative.id]"><app-icon name="eye" size="sm"></app-icon>View</a><button type="button" (click)="openEditInitiativeModal(initiative)"><app-icon name="edit" size="sm"></app-icon>Edit</button><button class="danger" type="button" (click)="openDeleteInitiativeDialog(initiative)"><app-icon name="trash" size="sm"></app-icon>Delete</button><button class="close-selection" type="button" aria-label="Clear selection" (click)="clearInitiativeSelection()"><app-icon name="x" size="sm"></app-icon></button></div>
+        </aside>
+    }
+
+    <app-modal
+        [title]="modalTitle"
+        size="xl"
+        [isOpen]="isInitiativeModalOpen"
+        [closeOnOverlayClick]="!isSavingInitiative"
+        [showCloseButton]="!isSavingInitiative"
+        (onClose)="closeInitiativeModal()">
+
+        <p class="modal-description">
+            Add a new initiative to track and manage your goals.
+        </p>
+
+        <div class="initiative-form" [formGroup]="initiativeForm">
+            <label class="form-field">
+                <span class="field-label">Name <strong>*</strong></span>
+                <span class="control-shell">
+                    <i class="ti ti-file-text"></i>
+                    <input
+                        type="text"
+                        formControlName="name"
+                        placeholder="Initiative name">
+                </span>
+            </label>
+
+            <label class="form-field">
+                <span class="field-label">Description</span>
+                <span class="control-shell textarea-shell">
+                    <i class="ti ti-align-left"></i>
+                    <textarea
+                        rows="3"
+                        formControlName="description"
+                        placeholder="Initiative description">
+                    </textarea>
+                </span>
+            </label>
+
+            <label class="form-field">
+                <span class="field-label">Start Date <strong>*</strong></span>
+                <span class="control-shell">
+                    <i class="ti ti-calendar"></i>
+                    <input
+                        type="datetime-local"
+                        formControlName="startDate">
+                </span>
+            </label>
+
+            <label class="form-field">
+                <span class="field-label">End Date</span>
+                <span class="control-shell">
+                    <i class="ti ti-calendar"></i>
+                    <input
+                        type="datetime-local"
+                        formControlName="endDate">
+                </span>
+            </label>
+
+            <label class="form-field">
+                <span class="field-label">Progress (%) · calculated from tasks</span>
+                <span class="control-shell">
+                    <i class="ti ti-chart-line"></i>
+                    <input
+                        type="number"
+                        placeholder="Initiative progress"
+                        min="0"
+                        max="100"
+                        readonly
+                        formControlName="progress">
+                </span>
+            </label>
+
+            <div class="form-field">
+                <span class="field-label">Status <strong>*</strong></span>
+                <app-dropdown position="left" [closeOnMenuClick]="true">
+                    <button type="button" class="select-trigger" dropdownTrigger>
+                        <i class="ti ti-flag"></i>
+                        <span>{{ getStatusName(initiativeForm.controls.statusId.value) }}</span>
+                    </button>
+                    <div dropdownMenu>
+                        @for (status of statuses; track status.id) {
+                            <button type="button" class="menu-item" (click)="selectStatus(status.id)">
+                                <span>{{ status.name }}</span>
+                            </button>
+                        }
+                    </div>
+                </app-dropdown>
+            </div>
+
+            <div class="form-field">
+                <span class="field-label">Assigned To</span>
+                <app-dropdown position="left" [closeOnMenuClick]="true">
+                    <button type="button" class="select-trigger" dropdownTrigger>
+                        <i class="ti ti-user"></i>
+                        <span>{{ getUserName(initiativeForm.controls.assignedToId.value) }}</span>
+                    </button>
+                    <div dropdownMenu>
+                        @for (user of users; track user.id) {
+                            <button type="button" class="menu-item" (click)="selectAssignedTo(user.id)">
+                                <span>{{ user.name }}</span>
+                            </button>
+                        }
+                    </div>
+                </app-dropdown>
+            </div>
+
+            <div class="initiative-style-row">
+                <div class="style-card color-card">
+                    <div class="style-card-heading">
+                        <h3>Color</h3>
+                        <p>Choose a color.</p>
+                    </div>
+
+                    <div class="color-grid" aria-label="Choose initiative color">
+                        <button type="button" class="color-swatch blue"
+                            [class.selected]="isInitiativeColorSelected('#316BFF', '#2563EB')"
+                            aria-label="Blue" (click)="selectInitiativeColor('#316BFF')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch purple"
+                            [class.selected]="isInitiativeColorSelected('#7C5CFF', '#7c3aed')"
+                            aria-label="Purple" (click)="selectInitiativeColor('#7C5CFF')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch green"
+                            [class.selected]="isInitiativeColorSelected('#22C55E')"
+                            aria-label="Green" (click)="selectInitiativeColor('#22C55E')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch orange"
+                            [class.selected]="isInitiativeColorSelected('#F59E0B')"
+                            aria-label="Orange" (click)="selectInitiativeColor('#F59E0B')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch red"
+                            [class.selected]="isInitiativeColorSelected('#EF4444')"
+                            aria-label="Red" (click)="selectInitiativeColor('#EF4444')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch pink"
+                            [class.selected]="isInitiativeColorSelected('#EC4899')"
+                            aria-label="Pink" (click)="selectInitiativeColor('#EC4899')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch cyan"
+                            [class.selected]="isInitiativeColorSelected('#06B6D4')"
+                            aria-label="Cyan" (click)="selectInitiativeColor('#06B6D4')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                        <button type="button" class="color-swatch gray"
+                            [class.selected]="isInitiativeColorSelected('#64748B')"
+                            aria-label="Gray" (click)="selectInitiativeColor('#64748B')">
+                            <i class="ti ti-check"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="style-card icon-card">
+                    <div class="style-card-heading">
+                        <h3>Icon</h3>
+                        <p>Choose an icon.</p>
+                    </div>
+
+                    <div class="icon-grid" aria-label="Choose initiative icon">
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-rocket')"
+                            aria-label="Rocket" (click)="selectInitiativeIcon('ti ti-rocket')">
+                            <i class="ti ti-rocket"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-star')"
+                            aria-label="Star" (click)="selectInitiativeIcon('ti ti-star')">
+                            <i class="ti ti-star"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-target-arrow')"
+                            aria-label="Target" (click)="selectInitiativeIcon('ti ti-target-arrow')">
+                            <i class="ti ti-target-arrow"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-bolt')"
+                            aria-label="Zap" (click)="selectInitiativeIcon('ti ti-bolt')">
+                            <i class="ti ti-bolt"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-briefcase')"
+                            aria-label="Briefcase" (click)="selectInitiativeIcon('ti ti-briefcase')">
+                            <i class="ti ti-briefcase"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-chart-bar')"
+                            aria-label="Bar chart" (click)="selectInitiativeIcon('ti ti-chart-bar')">
+                            <i class="ti ti-chart-bar"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-users')"
+                            aria-label="Users" (click)="selectInitiativeIcon('ti ti-users')">
+                            <i class="ti ti-users"></i>
+                        </button>
+                        <button type="button" class="icon-option"
+                            [class.selected]="isInitiativeIconSelected('ti ti-flag')"
+                            aria-label="Flag" (click)="selectInitiativeIcon('ti ti-flag')">
+                            <i class="ti ti-flag"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="style-card image-card">
+                    <div class="style-card-heading">
+                        <h3>Image</h3>
+                        <p>Add an image (optional).</p>
+                    </div>
+
+                    <label class="upload-dropzone">
+                        <input
+                            type="file"
+                            accept="image/*"
+                            (change)="onImageSelected($event)">
+                        @if (imagePreviewUrl) {
+                            <img [src]="imagePreviewUrl" [alt]="imagePreviewAlt">
+                        } @else {
+                            <span class="upload-placeholder">
+                                <i class="ti ti-photo-plus"></i>
+                                <strong>Click to upload</strong>
+                                <span>or drag and drop</span>
+                                <small>PNG, JPG up to 5MB</small>
+                            </span>
+                        }
+                    </label>
+
+                    @if (imageValidationError) {
+                        <small class="field-error">{{ imageValidationError }}</small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (initiativeFormError) {
+            <p class="modal-error">
+                <app-icon name="alert-circle" size="sm"></app-icon>{{ initiativeFormError }}
+            </p>
+        }
+
+        <div modal-footer>
+            <app-button
+                variant="secondary"
+                size="md"
+                [disabled]="isSavingInitiative"
+                (click)="closeInitiativeModal()">
+                Cancel
+            </app-button>
+
+            <app-button
+                size="md"
+                [disabled]="!isInitiativeFormValid || isLoadingInitiativeLookups"
+                [loading]="isSavingInitiative"
+                (click)="saveInitiative()">
+                {{ modalActionLabel }}
+            </app-button>
+        </div>
+    </app-modal>
+
+    <app-confirm-dialog
+        [isOpen]="!!initiativePendingDelete"
+        title="Delete Initiative"
+        [message]="deleteInitiativeMessage"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        [loading]="!!deletingInitiativeId"
+        (cancelled)="closeDeleteInitiativeDialog()"
+        (confirmed)="confirmDeleteInitiative()">
+    </app-confirm-dialog>
+</div>

@@ -1,0 +1,19 @@
+<div
+    class="loader-wrapper"
+    [class.centered]="centered"
+    [class.full-page]="fullPage">
+    <div
+        class="orqist-loader"
+        [class.sm]="size === 'sm'"
+        [class.md]="size === 'md'"
+        [class.lg]="size === 'lg'"
+        aria-hidden="true">
+        <span class="loader-ring"></span>
+        <span class="loader-glow"></span>
+        <img src="images/ORQIST.png" alt="">
+    </div>
+
+    @if (label) {
+        <span class="loader-label">{{ label }}</span>
+    }
+</div>

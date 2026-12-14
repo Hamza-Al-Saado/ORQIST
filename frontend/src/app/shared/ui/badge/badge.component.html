@@ -1,0 +1,19 @@
+<span
+  class="app-badge"
+
+  [class.primary]="variant === 'primary'"
+  [class.secondary]="variant === 'secondary'"
+  [class.success]="variant === 'success'"
+  [class.warning]="variant === 'warning'"
+  [class.danger]="variant === 'danger'"
+  [class.neutral]="variant === 'neutral'"
+
+  [class.sm]="size === 'sm'"
+  [class.md]="size === 'md'"
+
+  [class.rounded]="rounded"
+>
+
+  <ng-content></ng-content>
+
+</span>

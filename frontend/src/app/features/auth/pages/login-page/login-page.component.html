@@ -1,0 +1,111 @@
+<div class="auth-page">
+  <section class="auth-panel">
+    <div class="brand-mark">
+      <img src="images/ORQIST.png" alt="ORQIST" />
+    </div>
+
+    <div class="panel-content">
+      <span class="eyebrow">
+        <app-icon name="sparkles" size="sm"></app-icon>
+        AI-powered workspace
+      </span>
+
+      <div class="panel-copy">
+        <h1>ORQIST</h1>
+        <p>
+          Turn initiatives into clear work, visible progress, and focused team execution.
+        </p>
+      </div>
+
+      <div class="panel-stats">
+        <div>
+          <strong>01</strong>
+          <span>Plan</span>
+        </div>
+        <div>
+          <strong>02</strong>
+          <span>Assign</span>
+        </div>
+        <div>
+          <strong>03</strong>
+          <span>Track</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <div class="auth-card">
+      <div class="mobile-brand">
+        <img src="images/ORQIST.png" alt="ORQIST" />
+      </div>
+
+      <header class="auth-header">
+        <p>Welcome back</p>
+        <h2>Sign in to your account</h2>
+      </header>
+
+      @if (successMessage) {
+        <div class="feedback success">
+          <app-icon name="circle-check" size="sm"></app-icon>
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="feedback danger">
+          <app-icon name="alert-circle" size="sm"></app-icon>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form
+        class="auth-form"
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+      >
+        <app-input
+          label="Email"
+          placeholder="you@example.com"
+          type="email"
+          formControlName="email"
+          [error]="emailError"
+        ></app-input>
+
+        <app-input
+          label="Password"
+          placeholder="Enter your password"
+          type="password"
+          formControlName="password"
+          [error]="passwordError"
+        ></app-input>
+
+        <div class="form-options">
+          <label class="check-row">
+            <input type="checkbox" />
+            <span>Remember me</span>
+          </label>
+
+          <a routerLink="/auth/forgot-password" class="text-button">
+            Forgot password?
+          </a>
+        </div>
+
+        <app-button
+          size="lg"
+          [fullWidth]="true"
+          [loading]="isLoading"
+          [disabled]="isLoading"
+        >
+          Sign in
+        </app-button>
+      </form>
+
+      <p class="auth-footer">
+        Do not have an account?
+        <a routerLink="/auth/register">Create account</a>
+        · <a routerLink="/privacy">Privacy Policy</a>
+      </p>
+    </div>
+  </section>
+</div>

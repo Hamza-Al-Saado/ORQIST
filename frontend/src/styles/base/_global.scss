@@ -1,0 +1,48 @@
+body {
+  background: var(--color-background);
+
+  color: var(--color-text-primary);
+
+  font-family: var(--font-family-en);
+
+  font-size: var(--text-body);
+
+  line-height: var(--line-height-base);
+
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  outline: none;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary, #7c5cff) 70%, white);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) and (pointer: coarse) {
+  button,
+  [role='button'],
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select {
+    min-height: 44px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-width: 22px;
+    min-height: 22px;
+  }
+}

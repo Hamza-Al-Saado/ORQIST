@@ -1,0 +1,22 @@
+<main class="profile-page">
+  <section class="profile-hero">
+    <div class="avatar">{{ initials() }}</div>
+    <div><span class="eyebrow">ORQIST ACCOUNT</span><h1>{{ auth.displayName }}</h1><p>{{ auth.displayRole }}</p></div>
+  </section>
+
+  <section class="profile-grid">
+    <article class="profile-card">
+      <header><app-icon name="id"></app-icon><div><h2>Personal information</h2><p>Your account details from ORQIST.</p></div></header>
+      <dl>
+        <div><dt>Full name</dt><dd>{{ profile()?.name || auth.displayName }}</dd></div>
+        <div><dt>Email address</dt><dd>{{ profile()?.email || auth.getUserEmail() || 'Not available' }}</dd></div>
+        <div><dt>Phone number</dt><dd>{{ profile()?.phoneNumber || 'Not provided' }}</dd></div>
+      </dl>
+    </article>
+    <article class="profile-card">
+      <header><app-icon name="shield-check"></app-icon><div><h2>Access & role</h2><p>Your current workspace permissions.</p></div></header>
+      <dl><div><dt>Role</dt><dd><span class="role-badge">{{ profile()?.roleName || auth.displayRole }}</span></dd></div><div><dt>Account ID</dt><dd class="mono">{{ profile()?.id || auth.getUserId() }}</dd></div></dl>
+      <button class="logout-button" type="button" (click)="logout()"><app-icon name="logout" size="sm"></app-icon>Sign out of ORQIST</button>
+    </article>
+  </section>
+</main>

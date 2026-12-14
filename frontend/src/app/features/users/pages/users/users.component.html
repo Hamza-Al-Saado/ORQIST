@@ -1,0 +1,303 @@
+<div class="users-container">
+
+    <section class="users-header">
+        <div class="header-copy">
+            <span class="eyebrow">Access management</span>
+            <h1>Users</h1>
+            <p>
+                View workspace members, contact details, and role assignments in one place.
+            </p>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-label">Total</span>
+                <strong>{{ totalUsers }}</strong>
+            </div>
+
+            <div class="summary-card">
+                <span class="summary-label">Unique Emails</span>
+                <strong>{{ uniqueEmails }}</strong>
+            </div>
+
+            <div class="summary-card highlighted">
+                <span class="summary-label">Assigned Roles</span>
+                <strong>{{ assignedRoles }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <app-items-toolbar
+        createButtonLabel="New User"
+        searchPlaceholder="Search users..."
+        [viewMode]="viewMode"
+        (viewModeChange)="onChangeView($event)"
+        (create)="openCreateUserModal()">
+    </app-items-toolbar>
+
+    @if (isLoadingUsers) {
+        <div class="table-container feedback">
+            <app-loader label="Loading users..." size="md"></app-loader>
+        </div>
+    }
+
+    @if (loadingUsersError) {
+        <app-error-state [message]="loadingUsersError" title="Users could not be loaded" (retry)="loadUsers()"></app-error-state>
+    }
+
+    @if (!isLoadingUsers && !loadingUsersError && users.length === 0) {
+        <app-empty-state
+            icon="users"
+            title="Build your workspace team"
+            description="Invite the first member, choose their role, and keep every initiative and task assigned to the right person."
+            buttonText="Add User"
+            (action)="openCreateUserModal()">
+        </app-empty-state>
+    }
+ 
+    <div class="users-grid" *ngIf="viewMode === 'grid' && !isLoadingUsers && !loadingUsersError && users.length > 0">
+        <article class="user-card" *ngFor="let user of users">
+            <div class="user-card-top">
+                @if (getUserImageUrl(user)) {
+                    <img class="avatar user-image" [src]="(getUserImageUrl(user) | apiImageUrl | async) || ''" [alt]="user.name" loading="lazy">
+                } @else {
+                    <div class="avatar">{{ user.name.charAt(0) }}</div>
+                }
+
+                <app-dropdown
+                    class="actions-dropdown"
+                    position="right"
+                    [closeOnMenuClick]="true">
+                    <button
+                        type="button"
+                        class="icon-trigger"
+                        aria-label="User actions"
+                        dropdownTrigger>
+                        <app-icon name="dots-vertical" size="md"></app-icon>
+                    </button>
+
+                    <div dropdownMenu>
+                        <button
+                            type="button"
+                            class="menu-item"
+                            (click)="openEditUserModal(user)">
+                            <app-icon name="edit" size="sm"></app-icon>
+                            <span>Edit</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="menu-item danger"
+                            [disabled]="deletingUserId === user.id"
+                            (click)="openDeleteUserDialog(user)">
+                            <app-icon name="trash" size="sm"></app-icon>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </app-dropdown>
+            </div>
+
+            <div>
+                <h3>{{ user.name }}</h3>
+                <p>{{ user.email }}</p>
+            </div>
+
+            <div class="user-meta">
+                <span>{{ user.phoneNumber }}</span>
+                <span>{{ user.roleName || 'No role name' }}</span>
+                <span>{{ user.canAccessAi ? 'AI access enabled' : 'AI access disabled' }}</span>
+            </div>
+        </article>
+    </div>
+
+    <app-data-table
+        *ngIf="viewMode === 'list' && !isLoadingUsers && !loadingUsersError && users.length > 0"
+        title="Users"
+        [rows]="users"
+        [columns]="tableColumns"
+        [actions]="tableActions">
+        <ng-template appDataTableCell="name" let-user>
+            <div class="user-name">
+                @if (getUserImageUrl(user)) {
+                    <img class="avatar small user-image" [src]="(getUserImageUrl(user) | apiImageUrl | async) || ''" [alt]="user.name" loading="lazy">
+                } @else {
+                    <span class="avatar small">{{ user.name.charAt(0) }}</span>
+                }
+                {{ user.name }}
+            </div>
+        </ng-template>
+
+        <ng-template appDataTableCell="roleName" let-user>
+            {{ user.roleName || 'No role name' }}
+        </ng-template>
+    </app-data-table>
+
+    <app-modal
+        [title]="modalTitle"
+        size="lg"
+        [isOpen]="isCreateUserModalOpen"
+        [closeOnOverlayClick]="!isSavingUser"
+        [showCloseButton]="!isSavingUser"
+        (onClose)="closeCreateUserModal()">
+
+        <div class="modal-form-preview">
+            <app-input
+                label="Name"
+                placeholder="Enter user name"
+                [(ngModel)]="createUserForm.name">
+            </app-input>
+
+            @if (!editingUserId) {
+                <app-input
+                    label="Email"
+                    type="email"
+                    placeholder="user@example.com"
+                    [(ngModel)]="createUserForm.email">
+                </app-input>
+
+                <app-input
+                    label="Phone Number"
+                    placeholder="+90..."
+                    [(ngModel)]="createUserForm.phoneNumber">
+                </app-input>
+
+                <div class="input-field">
+                <span class="summary-label">Role</span>
+                
+                
+                <app-dropdown
+                    position="left"
+                    [closeOnMenuClick]="true">
+                    <button
+                        type="button"
+                        class="select-trigger"
+                        dropdownTrigger>
+                        <span>{{ selectedRoleName }}</span>
+                    </button>
+
+                    <div dropdownMenu>
+                        @if (isLoadingUserLookups) {
+                            <span class="menu-item">Loading roles...</span>
+                        }
+
+                        @for (role of roles; track role.id) {
+                            <button
+                                type="button"
+                                class="menu-item role-option"
+                                [class.active]="role.id === createUserForm.roleId"
+                                (click)="selectRole(role)">
+                                <span>{{ role.name }}</span>
+                            </button>
+                        }
+                    </div>
+                </app-dropdown>
+            </div>
+            }
+
+            @if (!editingUserId) {
+                <app-input
+                    label="Password"
+                    type="password"
+                    placeholder="Enter password"
+                    [(ngModel)]="createUserForm.password">
+                </app-input>
+
+                <app-input
+                    label="Confirm Password"
+                    type="password"
+                    placeholder="Confirm password"
+                    [(ngModel)]="createUserForm.confirmPassword">
+                </app-input>
+            }
+
+            <label class="ai-access-control">
+                <span class="ai-access-icon"><app-icon name="sparkles" size="md"></app-icon></span>
+                <span class="ai-access-copy">
+                    <strong>ORQIST AI Access</strong>
+                    <small>Allow this user to use AI planning, generation, and analysis features.</small>
+                </span>
+                <input class="ai-access-checkbox" type="checkbox" [(ngModel)]="createUserForm.canAccessAi">
+                <span class="ai-access-switch" aria-hidden="true"></span>
+            </label>
+
+            <div class="file-input image-field">
+                <div class="image-field-heading">
+                    <span class="summary-label">Profile photo</span>
+                    <span class="optional-badge">Optional</span>
+                </div>
+                <input
+                    id="user-image-input"
+                    class="native-file-input"
+                    type="file"
+                    accept="image/*"
+                    (change)="onImageSelected($event)">
+                <label
+                    class="file-picker upload-zone"
+                    [class.drag-active]="isImageDragActive"
+                    [class.has-image]="!!userImagePreviewUrl"
+                    for="user-image-input"
+                    (dragover)="onImageDragOver($event)"
+                    (dragleave)="onImageDragLeave($event)"
+                    (drop)="onImageDropped($event)">
+                    <div class="preview-shell">
+                        @if (userImagePreviewUrl) {
+                            <img class="user-image-preview" [src]="(userImagePreviewUrl | apiImageUrl | async) || ''" alt="Profile photo preview">
+                        } @else {
+                            <app-icon name="photo-plus" size="lg"></app-icon>
+                        }
+                    </div>
+                    <div class="upload-copy">
+                        <strong>{{ userImagePreviewUrl ? 'Change profile photo' : 'Upload profile photo' }}</strong>
+                        <span>{{ selectedImageName || 'Drag and drop or click to browse' }}</span>
+                        <small>PNG, JPG, WEBP or GIF · up to 10 MB</small>
+                    </div>
+                    <span class="browse-button">Browse</span>
+                    @if (selectedImagePreviewUrl) {
+                        <button type="button" class="remove-image" aria-label="Remove selected image" (click)="removeSelectedImage($event)">
+                            <app-icon name="x" size="sm"></app-icon>
+                        </button>
+                    }
+                </label>
+                @if (imageUploadError) { <span class="image-error">{{ imageUploadError }}</span> }
+                </div>
+        </div>
+
+        @if (createUserError) {
+            <p class="modal-error">
+                <app-icon name="alert-circle" size="sm"></app-icon>{{ createUserError }}
+            </p>
+        }
+
+        <div modal-footer>
+            <app-button
+                variant="secondary"
+                size="md"
+                [disabled]="isSavingUser"
+                (click)="closeCreateUserModal()">
+                Cancel
+            </app-button>
+
+            <app-button
+                size="md"
+                [disabled]="!isUserFormValid || isLoadingUserLookups"
+                [loading]="isSavingUser"
+                (click)="saveUser()">
+                {{ modalActionLabel }}
+            </app-button>
+        </div>
+
+    </app-modal>
+
+    <app-confirm-dialog
+        [isOpen]="!!userPendingDelete"
+        title="Delete User"
+        [message]="deleteUserMessage"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        [loading]="!!deletingUserId"
+        (cancelled)="closeDeleteUserDialog()"
+        (confirmed)="confirmDeleteUser()">
+    </app-confirm-dialog>
+
+</div>

@@ -1,0 +1,46 @@
+<div
+  class="empty-state"
+
+  [class.centered]="centered"
+>
+
+  <!-- Icon -->
+  <div class="empty-icon">
+
+    <app-icon
+      [name]="icon"
+      [size]="52"
+    ></app-icon>
+
+  </div>
+
+  <!-- Content -->
+  <div class="empty-content">
+
+    <h3>
+      {{ title }}
+    </h3>
+
+    @if (description) {
+
+      <p>
+        {{ description }}
+      </p>
+
+    }
+
+  </div>
+
+  <!-- Action -->
+  @if (buttonText) {
+
+    <app-button
+      variant="primary"
+      (click)="action.emit()"
+    >
+      {{ buttonText }}
+    </app-button>
+
+  }
+
+</div>

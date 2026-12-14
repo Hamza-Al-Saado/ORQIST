@@ -1,0 +1,348 @@
+<section class="task-board">
+    <!-- <div class="board-toolbar">
+        <label class="board-search">
+            <i class="ti ti-search"></i>
+            <input
+                type="search"
+                [(ngModel)]="searchTerm"
+                placeholder="Search tasks">
+        </label>
+
+        <div class="board-filters">
+            <label>
+                <span>Assignee</span>
+                <select [(ngModel)]="selectedAssignee">
+                    <option value="">All</option>
+                    @for (assignee of assigneeOptions; track assignee) {
+                        <option [value]="assignee">{{ assignee }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                <span>Priority</span>
+                <select [(ngModel)]="selectedPriority">
+                    <option value="">All</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Initiative</span>
+                <select [(ngModel)]="selectedInitiative">
+                    <option value="">All</option>
+                    @for (initiative of initiativeOptions; track initiative) {
+                        <option [value]="initiative">{{ initiative }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                <span>Sort</span>
+                <select [(ngModel)]="sortBy">
+                    <option value="endDate">Due date</option>
+                    <option value="priority">Priority</option>
+                    <option value="progress">Progress</option>
+                </select>
+            </label>
+
+            @if (hasFilters) {
+                <button type="button" class="clear-button" (click)="clearFilters()">
+                    <i class="ti ti-x"></i>
+                    Clear
+                </button>
+            }
+        </div>
+    </div> -->
+
+    <div class="board-summary">
+        <span>{{ shownTasksCount }} of {{ totalTasksCount }} tasks shown</span>
+        @if (shownTasksCount === 0) {
+            <strong>No tasks match the current filters.</strong>
+        }
+    </div>
+
+    <div
+        class="board-columns"
+        cdkDropListGroup
+        cdkDropList
+        cdkDropListOrientation="horizontal"
+        [cdkDropListData]="columns"
+        (cdkDropListDropped)="onStatusDropped($event)">
+        @for (column of columns; track column.id) {
+            <article
+                class="board-column"
+                cdkDrag
+                [cdkDragData]="column"
+                [class.is-collapsed]="isStatusCollapsed(column.id)"
+                [style.--status-color]="column.color">
+                <header class="column-header">
+                    <button
+                        type="button"
+                        class="column-drag-handle"
+                        cdkDragHandle
+                        title="Drag to reorder status"
+                        [attr.aria-label]="'Drag to reorder ' + column.name + ' status'">
+                        <i class="ti ti-grip-vertical"></i>
+                    </button>
+                    <button
+                        type="button"
+                        class="column-title"
+                        [attr.aria-expanded]="!isStatusCollapsed(column.id)"
+                        (click)="toggleStatus(column.id)">
+                        <span class="status-dot"></span>
+                        <h2>{{ column.name }}</h2>
+                        <i class="ti ti-chevron-down"></i>
+                    </button>
+
+                    <div class="column-actions">
+                        <span class="task-count">{{ column.tasks.length }}</span>
+                        <button
+                            type="button"
+                            class="icon-button"
+                            title="Add task"
+                            aria-label="Add task"
+                            (click)="createTask.emit(column.statusId || '')">
+                            <i class="ti ti-plus"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <div
+                    class="column-body"
+                    cdkDropList
+                    [id]="getDropListId(column.id)"
+                    [cdkDropListData]="column.tasks"
+                    [cdkDropListConnectedTo]="dropListIds"
+                    (cdkDropListDropped)="onTaskDropped($event, column)">
+                    @if (column.tasks.length === 0) {
+                        <div class="empty-column">
+                            <i class="ti ti-layout-kanban"></i>
+                            <span>No tasks in this status.</span>
+                        </div>
+                    }
+
+                    @for (task of column.tasks; track task.id) {
+                        <article
+                            class="task-card"
+                            cdkDrag
+                            [cdkDragData]="task"
+                            [class.is-moving]="isMoving(task)"
+                            [class.is-task-collapsed]="isTaskCollapsed(task.id)"
+                            [style.--task-color]="getTaskColor(task)">
+                            <div class="card-top">
+                                <div class="task-id-row">
+                                    @if (task.icon) {
+                                        <span class="task-icon">
+                                            <i [class]="getTaskIcon(task)"></i>
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="card-actions">
+                                    <button
+                                        type="button"
+                                        class="card-menu comment-toggle"
+                                        [class.has-comments]="getTaskComments(task.id).length > 0"
+                                        [attr.aria-expanded]="isCommentsOpen(task.id)"
+                                        aria-label="Show task comments"
+                                        title="Comments"
+                                        (click)="toggleComments(task.id)">
+                                        <i class="ti ti-message-circle"></i>
+                                        @if (getTaskComments(task.id).length) {
+                                            <span>{{ getTaskComments(task.id).length }}</span>
+                                        }
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="card-menu task-toggle"
+                                        [attr.aria-expanded]="!isTaskCollapsed(task.id)"
+                                        [attr.aria-label]="isTaskCollapsed(task.id) ? 'Expand task' : 'Collapse task'"
+                                        (click)="toggleTask(task.id)">
+                                        <i class="ti ti-chevron-down"></i>
+                                    </button>
+
+                                    <app-dropdown class="compact-actions-menu" position="right" [closeOnMenuClick]="true">
+                                        <button type="button" class="card-menu" dropdownTrigger aria-label="Task actions">
+                                            <i class="ti ti-dots-vertical"></i>
+                                        </button>
+                                        <div dropdownMenu>
+                                            <button type="button" class="menu-item" (click)="editTask.emit(task)">
+                                                Edit
+                                            </button>
+                                            <button type="button" class="menu-item danger" (click)="deleteTask.emit(task)">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </app-dropdown>
+                                </div>
+                            </div>
+                            @if (isBlocked(task)) {
+                                <div class="blocked-badge" [title]="getBlockingDependencies(task).length + ' incomplete dependencies'">
+                                    <i class="ti ti-lock"></i>
+                                    Blocked by {{ getBlockingDependencies(task).length }} task{{ getBlockingDependencies(task).length === 1 ? '' : 's' }}
+                                </div>
+                            }
+
+                            <h3>{{ task.name }}</h3>
+
+                            <div class="task-card-details">
+                                @if (task.thumbnailUrl) {
+                                    <img
+                                        class="task-thumbnail"
+                                        [src]="(task.thumbnailUrl | apiImageUrl | async) || ''"
+                                        [alt]="task.imageFileName || task.name"
+                                        loading="lazy">
+                                }
+
+                                <p class="description">{{ task.description }}</p>
+
+                                <div class="badges">
+                                    @if (getInitiativeName(task)) {
+                                        <span class="initiative-badge">
+                                            <i class="ti ti-briefcase"></i>
+                                            {{ getInitiativeName(task) }}
+                                        </span>
+                                    }
+                                    <span class="priority-badge" [ngClass]="getPriorityClass(task.priority)">
+                                        {{ task.priority || 'Medium' }}
+                                    </span>
+                                    @if (task.isAISuggested) {
+                                        <span class="ai-badge">
+                                            <i class="ti ti-sparkles"></i>
+                                            AI Suggested
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="task-dates">
+                                    <span>
+                                        <i class="ti ti-calendar"></i>
+                                        {{ task.startDate | date:'dd MMM' }}
+                                    </span>
+                                    <span>
+                                        <i class="ti ti-calendar-due"></i>
+                                        {{ task.endDate | date:'dd MMM yyyy' }}
+                                    </span>
+                                </div>
+
+                                <div class="progress-area">
+                                    <div class="progress-label">
+                                        <span>Progress</span>
+                                        <strong>{{ task.progress }}%</strong>
+                                    </div>
+                                    <div class="progress-track">
+                                        <span [style.width.%]="task.progress"></span>
+                                    </div>
+                                </div>
+
+                                <footer class="card-footer">
+                                    <span class="avatar" [style.background]="getTaskColor(task)">
+                                        {{ getInitials(task) }}
+                                    </span>
+                                    <span class="assignee">{{ getAssigneeName(task) }}</span>
+                                </footer>
+                            </div>
+
+                        </article>
+                    }
+
+                    <button type="button" class="add-task-row" (click)="createTask.emit(column.statusId || '')">
+                        <i class="ti ti-plus"></i>
+                        Add Task
+                    </button>
+                </div>
+            </article>
+        }
+    </div>
+
+    @if (selectedCommentsTask; as commentsTask) {
+        <div class="comments-backdrop" (click)="closeComments()"></div>
+        <aside class="comments-drawer" role="dialog" aria-modal="true" aria-labelledby="comments-drawer-title">
+            <header class="drawer-header">
+                <div class="drawer-heading">
+                    <div>
+                        <span class="drawer-eyebrow">Task discussion</span>
+                        <h2 id="comments-drawer-title">{{ commentsTask.name }}</h2>
+                    </div>
+                </div>
+                <button type="button" class="drawer-close" aria-label="Close comments" (click)="closeComments()">
+                    <i class="ti ti-x"></i>
+                </button>
+            </header>
+
+            <div class="drawer-comments">
+                @if (isLoadingComments) {
+                    <div class="comments-feedback drawer-empty"><i class="ti ti-loader-2"></i>Loading comments...</div>
+                } @else if (getTaskComments(commentsTask.id).length === 0) {
+                    <div class="comments-feedback drawer-empty">
+                        <i class="ti ti-message-plus"></i>
+                        <strong>No comments yet</strong>
+                        <p>Start a discussion about this task.</p>
+                    </div>
+                } @else {
+                    <div class="comments-list">
+                        @for (comment of getTaskComments(commentsTask.id); track comment.id) {
+                            <article class="comment-item">
+                                <span class="comment-avatar" [style.--avatar-color]="getTaskColor(commentsTask)">{{ getCommentInitials(comment) }}</span>
+                                <div class="comment-content">
+                                    <header>
+                                        <div>
+                                            <strong>{{ getCommentAuthor(comment) }}</strong>
+                                            <time [attr.datetime]="comment.createdAt || ''">{{ comment.createdAt | date:'dd MMM yyyy, HH:mm' }}</time>
+                                        </div>
+                                        @if (isCommentOwner(comment) && editingCommentId !== comment.id) {
+                                            <span class="comment-actions">
+                                                <button type="button" title="Edit comment" aria-label="Edit comment" (click)="startEditingComment(comment)">
+                                                    <i class="ti ti-pencil"></i>
+                                                </button>
+                                                <button type="button" class="danger" title="Delete comment" aria-label="Delete comment"
+                                                    [disabled]="deletingCommentId === comment.id" (click)="deleteComment(comment)">
+                                                    <i [class]="deletingCommentId === comment.id ? 'ti ti-loader-2' : 'ti ti-trash'"></i>
+                                                </button>
+                                            </span>
+                                        }
+                                    </header>
+                                    @if (editingCommentId === comment.id) {
+                                        <form class="comment-form comment-edit-form" (submit)="$event.preventDefault(); saveEditedComment(comment)">
+                                            <label for="edit-comment-{{ comment.id }}">Editing comment</label>
+                                            <textarea id="edit-comment-{{ comment.id }}" name="edit-comment-{{ comment.id }}" rows="2" maxlength="2000"
+                                                [(ngModel)]="editCommentDraft" aria-label="Edit comment"></textarea>
+                                            <div class="edit-actions">
+                                                <button type="button" class="edit-cancel" (click)="cancelEditingComment()">Cancel</button>
+                                                <button type="submit" class="edit-save" [disabled]="updatingCommentId === comment.id || !editCommentDraft.trim()">
+                                                    <i class="ti ti-check"></i>
+                                                    {{ updatingCommentId === comment.id ? 'Saving...' : 'Save' }}
+                                                </button>
+                                            </div>
+                                        </form>
+                                    } @else {
+                                        <p>{{ comment.content }}</p>
+                                    }
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </div>
+
+            <footer class="drawer-composer">
+                @if (commentsError) { <div class="comments-error"><app-icon name="alert-circle" size="sm"></app-icon>{{ commentsError }}</div> }
+                <form class="comment-form" (submit)="$event.preventDefault(); addComment(commentsTask)">
+                    <textarea name="comment-{{ commentsTask.id }}" rows="3" maxlength="2000"
+                        [(ngModel)]="commentDrafts[commentsTask.id]" placeholder="Write a comment..." aria-label="Write a comment"></textarea>
+                    <div class="composer-actions">
+                        <span>{{ (commentDrafts[commentsTask.id] || '').length }}/2000</span>
+                        <button type="submit"
+                            [disabled]="savingCommentTaskId === commentsTask.id || !commentDrafts[commentsTask.id]?.trim()"
+                            aria-label="Add comment">
+                            <i class="ti ti-send"></i>{{ savingCommentTaskId === commentsTask.id ? 'Sending...' : 'Send comment' }}
+                        </button>
+                    </div>
+                </form>
+            </footer>
+        </aside>
+    }
+</section>

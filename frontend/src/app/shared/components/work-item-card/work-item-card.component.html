@@ -1,0 +1,97 @@
+<article class="work-card" [class.selected]="selected" [style.--accent-color]="accentColor"
+    role="button" tabindex="0" [attr.aria-pressed]="selected"
+    (click)="selectCard()" (keydown)="onCardKeydown($event)">
+
+    <div class="card-banner">
+        @if (hasImage) {
+            <img [src]="(imageUrl | apiImageUrl | async) || ''" [alt]="workItem.imageFileName || title" loading="lazy" />
+        } @else {
+            <div class="placeholder-banner">
+                <i [class]="iconClass"></i>
+            </div>
+        }
+
+        @if (hasActions) {
+            <app-dropdown (click)="$event.stopPropagation()"
+                class="actions-dropdown menu-dropdown"
+                position="right"
+                [closeOnMenuClick]="true">
+                <button
+                    type="button"
+                    class="menu-btn"
+                    [attr.aria-label]="'Open ' + itemType + ' actions'"
+                    dropdownTrigger>
+                    <app-icon name="dots-vertical" size="sm"></app-icon>
+                </button>
+
+                <div dropdownMenu>
+                    @for (action of actions; track action.label) {
+                        <button
+                            type="button"
+                            class="menu-item"
+                            [class.danger]="action.variant === 'danger'"
+                            [disabled]="isActionDisabled(action)"
+                            (click)="runAction(action)">
+                            @if (action.icon) {
+                                <app-icon [name]="action.icon" size="sm"></app-icon>
+                            }
+                            <span>{{ action.label }}</span>
+                        </button>
+                    }
+                </div>
+            </app-dropdown>
+        }
+    </div>
+
+    <div class="card-content">
+        <div class="card-topline">
+            <span class="status-badge" [ngClass]="statusClass">
+                {{ status }}
+            </span>
+            @if (taskCountLabel) {
+                <span class="task-count">{{ taskCountLabel }}</span>
+            }
+        </div>
+
+        <h3 class="title">
+            <span class="title-icon">
+                <i [class]="iconClass"></i>
+            </span>
+            <span>{{ title }}</span>
+        </h3>
+
+        <p class="description">{{ description }}</p>
+
+        <div class="dates">
+
+            <div class="date-item">
+                <app-icon [name]="'calendar'" size="sm"></app-icon>
+                <span>{{ dateRangeLabel }}</span>
+            </div>
+
+            <div class="date-item">
+                <app-icon [name]="'user'" size="sm"></app-icon>
+                <span>{{ assignee }}</span>
+            </div>
+
+        </div>
+
+        <div class="progress-section">
+
+            <div class="progress-header">
+                <span>PROGRESS</span>
+                <span class="value">
+                    {{ progress | number:'1.0-1' }}%
+                </span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="progress">
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</article>

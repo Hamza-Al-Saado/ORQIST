@@ -1,0 +1,299 @@
+<app-modal
+    [title]="title"
+    size="xl"
+    [isOpen]="isOpen"
+    [closeOnOverlayClick]="true"
+    [showCloseButton]="true"
+    (onClose)="closed.emit()">
+
+    <div class="task-form" [formGroup]="taskForm">
+        <label class="field">
+            <span>Name <strong>*</strong></span>
+            <span class="control-shell">
+                <i class="ti ti-file-text"></i>
+                <input type="text" formControlName="name" placeholder="Task name">
+            </span>
+        </label>
+
+        <label class="field">
+            <span>Description</span>
+            <span class="control-shell textarea-shell">
+                <i class="ti ti-align-left"></i>
+                <textarea rows="3" formControlName="description" placeholder="Task description"></textarea>
+            </span>
+        </label>
+
+        <label class="field">
+            <span>Start Date <strong>*</strong></span>
+            <span class="control-shell">
+                <i class="ti ti-calendar"></i>
+                <input type="date" formControlName="startDate">
+            </span>
+        </label>
+
+        <label class="field">
+            <span>End Date</span>
+            <span class="control-shell">
+                <i class="ti ti-calendar"></i>
+                <input type="date" formControlName="endDate">
+            </span>
+        </label>
+
+        <label class="field">
+            <span>Progress (%)</span>
+            <span class="control-shell">
+                <i class="ti ti-chart-line"></i>
+                <input type="number" min="0" max="100" placeholder="Task progress" formControlName="progress">
+            </span>
+        </label>
+
+        <div class="field">
+            <span>Status <strong>*</strong></span>
+            <app-dropdown position="left" [closeOnMenuClick]="true">
+                <button type="button" class="select-trigger" dropdownTrigger>
+                    <i class="ti ti-flag"></i>
+                    <span>{{ getStatusName(taskForm.controls.statusId.value) }}</span>
+                </button>
+                <div dropdownMenu>
+                    @for (status of statuses; track status.id) {
+                        <button type="button" class="menu-item" (click)="selectStatus(status.id)">
+                            <span>{{ status.name }}</span>
+                        </button>
+                    }
+                </div>
+            </app-dropdown>
+        </div>
+
+        <div class="field">
+            <span>Initiative</span>
+            <app-dropdown position="left" [closeOnMenuClick]="true">
+                <button type="button" class="select-trigger" dropdownTrigger>
+                    <i class="ti ti-briefcase"></i>
+                    <span>{{ getInitiativeName(taskForm.controls.initiativeId.value) }}</span>
+                </button>
+                <div dropdownMenu>
+                    @for (initiative of initiatives; track initiative.id) {
+                        <button type="button" class="menu-item" (click)="selectInitiative(initiative.id)">
+                            <span>{{ initiative.name }}</span>
+                        </button>
+                    }
+                </div>
+            </app-dropdown>
+        </div>
+
+        <div class="field">
+            <span>Assigned To</span>
+            <app-dropdown position="left" [closeOnMenuClick]="true">
+                <button type="button" class="select-trigger" dropdownTrigger>
+                    <i class="ti ti-user"></i>
+                    <span>{{ getUserName(taskForm.controls.assignedToId.value) }}</span>
+                </button>
+                <div dropdownMenu>
+                    @for (user of users; track user.id) {
+                        <button type="button" class="menu-item" (click)="selectAssignedTo(user.id)">
+                            <span>{{ user.name }}</span>
+                        </button>
+                    }
+                </div>
+            </app-dropdown>
+        </div>
+
+        <section class="dependencies-section">
+            <div class="dependencies-heading">
+                <div><span class="section-icon"><i class="ti ti-git-branch"></i></span><div><h3>Dependencies &amp; Blockers</h3><p>Define work that must be completed before this task.</p></div></div>
+                @if (currentTaskId) { <span class="dependency-count">{{ incomingDependencies.length }}</span> }
+            </div>
+
+            @if (!currentTaskId) {
+                <div class="dependency-notice"><i class="ti ti-info-circle"></i>Save the task first, then edit it to add dependencies.</div>
+            } @else {
+                @if (incomingDependencies.length) {
+                    <div class="dependency-list">
+                        @for (dependency of incomingDependencies; track dependency.id) {
+                            <div class="dependency-item">
+                                <span class="dependency-state"><i class="ti ti-lock"></i></span>
+                                <div><strong>{{ dependency.predecessorName || taskName(dependency.predecessorId) }}</strong><small>{{ dependency.dependencyTypeName || dependencyTypeName(dependency.dependencyTypeId) }}</small></div>
+                                @if (canManageDependencies) {
+                                    <button type="button" aria-label="Remove dependency" [disabled]="dependencyBusy" (click)="dependencyRemoved.emit(dependency)"><i class="ti ti-x"></i></button>
+                                }
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div class="dependency-empty">This task has no blockers.</div>
+                }
+
+                @if (canManageDependencies) {
+                    <div class="dependency-builder">
+                        <app-dropdown position="left" [closeOnMenuClick]="true"><button type="button" class="select-trigger" dropdownTrigger><i class="ti ti-checkbox"></i><span>{{ taskName(selectedPredecessorId) }}</span></button><div dropdownMenu>@for (task of availablePredecessors; track task.id) { <button type="button" class="menu-item" (click)="selectPredecessor(task.id)">{{ task.name }}</button> }</div></app-dropdown>
+                        <app-dropdown position="left" [closeOnMenuClick]="true"><button type="button" class="select-trigger" dropdownTrigger><i class="ti ti-arrows-right"></i><span>{{ dependencyTypeName(selectedDependencyTypeId) }}</span></button><div dropdownMenu>@for (type of dependencyTypes; track type.id) { <button type="button" class="menu-item" (click)="selectDependencyType(type.id)">{{ type.name }}</button> }</div></app-dropdown>
+                        <button type="button" class="add-dependency" [disabled]="dependencyBusy || !selectedPredecessorId || !selectedDependencyTypeId" (click)="addDependency()"><i class="ti ti-plus"></i>Add</button>
+                    </div>
+                }
+                @if (dependencyError) { <p class="dependency-error" role="alert"><app-icon name="alert-circle" size="sm"></app-icon>{{ dependencyError }}</p> }
+            }
+        </section>
+
+        @if (currentTaskId) {
+            <section class="activity-section">
+                <div class="activity-heading"><span class="section-icon"><i class="ti ti-history"></i></span><div><h3>Activity Timeline</h3><p>A chronological record of this task.</p></div></div>
+                @if (activityLoading) { <div class="dependency-empty">Loading activity...</div> }
+                @else if (!activity.length) { <div class="dependency-empty">No activity has been recorded yet.</div> }
+                @else {
+                    <div class="activity-timeline">
+                        @for (item of activity; track item.id) {
+                            <article class="activity-item"><span><i [class]="'ti ti-' + activityIcon(item.type)"></i></span><div><strong>{{ item.description }}</strong><small>{{ item.actorName }} · {{ item.createdAt | date:'MMM d, y, h:mm a' }}</small>@if (item.oldValue && item.newValue && item.type === 'status_changed') { <p><b>{{ item.oldValue }}</b><i class="ti ti-arrow-right"></i><b>{{ item.newValue }}</b></p> }</div></article>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+        <div class="task-style-row">
+            <div class="style-card color-card">
+                <div class="style-card-heading">
+                    <h3>Color</h3>
+                    <p>Choose a color.</p>
+                </div>
+
+                <div class="color-grid" aria-label="Choose task color">
+                    <button type="button" class="color-swatch blue"
+                        [class.selected]="isTaskColorSelected('#316BFF', '#2563EB')"
+                        aria-label="Blue" (click)="selectTaskColor('#316BFF')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch purple"
+                        [class.selected]="isTaskColorSelected('#7C5CFF', '#7c3aed')"
+                        aria-label="Purple" (click)="selectTaskColor('#7C5CFF')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch green"
+                        [class.selected]="isTaskColorSelected('#22C55E')"
+                        aria-label="Green" (click)="selectTaskColor('#22C55E')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch orange"
+                        [class.selected]="isTaskColorSelected('#F59E0B')"
+                        aria-label="Orange" (click)="selectTaskColor('#F59E0B')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch red"
+                        [class.selected]="isTaskColorSelected('#EF4444')"
+                        aria-label="Red" (click)="selectTaskColor('#EF4444')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch pink"
+                        [class.selected]="isTaskColorSelected('#EC4899')"
+                        aria-label="Pink" (click)="selectTaskColor('#EC4899')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch cyan"
+                        [class.selected]="isTaskColorSelected('#06B6D4')"
+                        aria-label="Cyan" (click)="selectTaskColor('#06B6D4')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                    <button type="button" class="color-swatch gray"
+                        [class.selected]="isTaskColorSelected('#64748B')"
+                        aria-label="Gray" (click)="selectTaskColor('#64748B')">
+                        <i class="ti ti-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="style-card icon-card">
+                <div class="style-card-heading">
+                    <h3>Icon</h3>
+                    <p>Choose an icon.</p>
+                </div>
+
+                <div class="icon-grid" aria-label="Choose task icon">
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-checkbox', 'ti ti-checklist')"
+                        aria-label="Task" (click)="selectTaskIcon('ti ti-checklist')">
+                        <i class="ti ti-checkbox"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-list-details')"
+                        aria-label="List" (click)="selectTaskIcon('ti ti-list-details')">
+                        <i class="ti ti-list-details"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-star')"
+                        aria-label="Star" (click)="selectTaskIcon('ti ti-star')">
+                        <i class="ti ti-star"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-flag')"
+                        aria-label="Flag" (click)="selectTaskIcon('ti ti-flag')">
+                        <i class="ti ti-flag"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-calendar')"
+                        aria-label="Calendar" (click)="selectTaskIcon('ti ti-calendar')">
+                        <i class="ti ti-calendar"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-users')"
+                        aria-label="Users" (click)="selectTaskIcon('ti ti-users')">
+                        <i class="ti ti-users"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-tag')"
+                        aria-label="Tag" (click)="selectTaskIcon('ti ti-tag')">
+                        <i class="ti ti-tag"></i>
+                    </button>
+                    <button type="button" class="icon-option"
+                        [class.selected]="isTaskIconSelected('ti ti-bolt')"
+                        aria-label="Bolt" (click)="selectTaskIcon('ti ti-bolt')">
+                        <i class="ti ti-bolt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="style-card image-card">
+                <div class="style-card-heading">
+                    <h3>Image</h3>
+                    <p>Add an image (optional).</p>
+                </div>
+
+                <label class="upload-dropzone">
+                    <input type="file" accept="image/*" (change)="imageSelected.emit($event)">
+                    @if (imagePreviewUrl) {
+                        <img [src]="imagePreviewUrl" [alt]="imagePreviewAlt">
+                    } @else {
+                        <span class="upload-placeholder">
+                            <i class="ti ti-photo-plus"></i>
+                            <strong>Click to upload</strong>
+                            <span>or drag and drop</span>
+                            <small>PNG, JPG up to 5MB</small>
+                        </span>
+                    }
+                </label>
+
+                @if (imageValidationError) {
+                    <small class="field-error">{{ imageValidationError }}</small>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (formError) {
+        <p class="modal-error">
+            <app-icon name="alert-circle" size="sm"></app-icon>{{ formError }}
+        </p>
+    }
+
+    <div modal-footer>
+        <app-button variant="secondary" size="md" (click)="closed.emit()">
+            Cancel
+        </app-button>
+
+        <app-button
+            size="md"
+            [disabled]="!isFormValid || isLoadingLookups"
+            [loading]="isSaving"
+            (click)="saved.emit()">
+            {{ actionLabel }}
+        </app-button>
+    </div>
+</app-modal>

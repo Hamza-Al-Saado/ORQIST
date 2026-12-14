@@ -1,0 +1,50 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/home"><app-icon name="home" size="sm"></app-icon><span>Home</span></a>
+      <app-icon name="chevron-right" size="sm"></app-icon>
+      <span class="current"><app-icon [name]="page.icon" size="sm"></app-icon>{{ page.label }}</span>
+    </nav>
+  </div>
+
+  <div class="topbar-right">
+    <!-- <div class="topbar-search"><app-input type="search" placeholder="Search..." /></div> -->
+
+    <app-dropdown position="right" [closeOnMenuClick]="false" [menuWidth]="410" [menuMaxHeight]="620">
+      <button class="icon-btn notification-trigger" type="button" dropdownTrigger aria-label="Open notifications" (click)="loadNotifications()">
+        <app-icon name="bell"></app-icon>
+        @if (unreadCount > 0) { <span class="notification-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span> }
+      </button>
+      <section dropdownMenu class="notifications-panel" aria-label="Notifications">
+        <header class="notifications-header">
+          <div class="notifications-heading"><span class="notifications-heading-icon"><app-icon name="bell" size="sm"></app-icon></span><span><strong>Notifications</strong><small>Stay up to date with your work</small></span></div>
+          @if (unreadCount > 0) { <button class="mark-all-button" type="button" (click)="markAllNotificationsRead()"><app-icon name="checks" size="sm"></app-icon>Mark all read</button> }
+        </header>
+        <nav class="notification-tabs" aria-label="Notification filters">
+          <button type="button" [class.active]="notificationFilter === 'all'" (click)="setNotificationFilter('all')">All <span>{{ notifications.length }}</span></button>
+          <button type="button" [class.active]="notificationFilter === 'unread'" (click)="setNotificationFilter('unread')">Unread <span>{{ unreadCount }}</span></button>
+        </nav>
+        <div class="notifications-list">
+          @if (notificationsLoading) { <div class="notification-loading"><span></span><span></span><span></span></div> }
+          @else if (!visibleNotifications.length) { <div class="notification-empty"><span class="empty-icon"><app-icon name="bell-check"></app-icon></span><strong>{{ notificationFilter === 'unread' ? 'No unread notifications' : 'You are all caught up' }}</strong><span>{{ notificationFilter === 'unread' ? 'Everything has been reviewed.' : 'New assignments and updates will appear here.' }}</span></div> }
+          @else { @for (item of visibleNotifications; track item.id) {
+            <button type="button" class="notification-item" [class.unread]="!item.isRead" (click)="openNotification(item)">
+              <span class="notification-icon"><app-icon [name]="notificationIcon(item.type)" size="sm"></app-icon></span>
+              <span class="notification-copy"><span class="notification-title"><strong>{{ item.title }}</strong>@if (!item.isRead) { <i aria-label="Unread"></i> }</span><small>{{ item.message }}</small><time><app-icon name="clock" size="sm"></app-icon>{{ item.createdAt | date:'MMM d, h:mm a' }}</time></span>
+              <app-icon class="notification-arrow" name="chevron-right" size="sm"></app-icon>
+            </button>
+          } }
+        </div>
+        <footer class="notifications-footer"><span><i></i>Live updates enabled</span><small>Showing the latest {{ notifications.length }} notifications</small></footer>
+      </section>
+    </app-dropdown>
+
+    <app-dropdown [closeOnMenuClick]="true">
+      <button class="profile-trigger" type="button" dropdownTrigger aria-label="Open profile menu"><span class="topbar-avatar">{{ userInitials }}</span><span class="profile-copy"><strong>{{ userName }}</strong><small>{{ userRole }}</small></span><app-icon name="chevron-down" size="sm"></app-icon></button>
+      <div dropdownMenu>
+        <button class="menu-item" type="button" (click)="goToProfile()"><app-icon name="user-circle" size="sm"></app-icon>My Profile</button>
+        <button class="menu-item danger" type="button" (click)="logout()"><app-icon name="logout" size="sm"></app-icon>Logout</button>
+      </div>
+    </app-dropdown>
+  </div>
+</header>

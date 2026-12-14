@@ -1,0 +1,83 @@
+<div
+  class="app-input-wrapper"
+  [class.full-width]="fullWidth"
+>
+
+  @if (label) {
+
+    <label class="input-label" [for]="inputId">
+      {{ label }}
+    </label>
+
+  }
+
+  <div
+    class="input-container"
+    [class.error]="error"
+    [class.disabled]="disabled"
+  >
+
+    <!-- Search Icon -->
+    @if (type === 'search') {
+
+      <span class="input-icon">
+        <app-icon
+          name="search"
+          size="sm"
+        ></app-icon>
+      </span>
+
+    }
+
+    <input
+      [id]="inputId"
+      class="app-input"
+      [type]="inputType"
+      [value]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [attr.aria-label]="label || placeholder"
+      [attr.aria-invalid]="error ? 'true' : null"
+      [attr.aria-describedby]="error ? errorId : null"
+
+      (input)="onInput($event)"
+      (blur)="onTouched()"
+    />
+    
+    <!-- Password Toggle -->
+    @if (type === 'password') {
+
+      <button
+        type="button"
+        class="toggle-password"
+        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        (click)="togglePassword()"
+      >
+
+      @if(showPassword()){
+        <app-icon
+          name="eye-off"
+          size="sm"
+        ></app-icon>
+      }@else{
+        <app-icon
+          name="eye"
+          size="sm"
+        ></app-icon>
+      }
+
+      </button>
+
+    }
+
+  </div>
+
+  @if (error) {
+
+    <p class="input-error" [id]="errorId" role="alert">
+      {{ error }}
+    </p>
+
+  }
+
+</div>

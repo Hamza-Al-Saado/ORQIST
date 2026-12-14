@@ -1,0 +1,202 @@
+<div class="tasks-container" [class.board-mode]="viewMode === 'board'">
+
+    <app-items-toolbar
+        createButtonLabel="New Task"
+        searchPlaceholder="Search tasks..."
+        [searchValue]="taskSearch"
+        [viewMode]="viewMode"
+        [showBoardView]="true"
+        [showGanttView]="true"
+        filterLabel="Advanced Search"
+        [filterActive]="hasActiveFilters"
+        [filterExpanded]="showAdvancedFilters"
+        (viewModeChange)="onChangeView($event)"
+        (search)="onTaskSearch($event)"
+        (filter)="toggleFilters()"
+        (create)="openCreateTaskModal()">
+    </app-items-toolbar>
+
+    @if (showAdvancedFilters) {
+        <section class="filters-panel" aria-label="Advanced task search">
+            <div class="filters-heading"><div><span>ADVANCED SEARCH</span><strong>Refine tasks</strong></div>@if (hasActiveFilters) { <button type="button" class="clear-filters" (click)="clearFilters()"><app-icon name="filter-off" size="sm"></app-icon>Clear all filters</button> }</div>
+            <div class="filter-controls">
+                <div class="filter-field"><span>Assigned user</span><app-dropdown [closeOnMenuClick]="true"><button type="button" class="filter-trigger" dropdownTrigger><app-icon name="user" size="sm"></app-icon><span>{{ filterLabel(users, assignedToFilter, 'All users') }}</span><app-icon name="chevron-down" size="sm"></app-icon></button><div dropdownMenu><button type="button" class="filter-option" (click)="setFilter('assignedTo', '')">All users</button>@for (user of users; track user.id) { <button type="button" class="filter-option" [class.selected]="assignedToFilter === user.id" (click)="setFilter('assignedTo', user.id)">{{ user.name }}</button> }</div></app-dropdown></div>
+                <div class="filter-field"><span>Status</span><app-dropdown [closeOnMenuClick]="true"><button type="button" class="filter-trigger" dropdownTrigger><app-icon name="flag" size="sm"></app-icon><span>{{ filterLabel(statuses, statusFilter, 'All statuses') }}</span><app-icon name="chevron-down" size="sm"></app-icon></button><div dropdownMenu><button type="button" class="filter-option" (click)="setFilter('status', '')">All statuses</button>@for (status of statuses; track status.id) { <button type="button" class="filter-option" [class.selected]="statusFilter === status.id" (click)="setFilter('status', status.id)">{{ status.name }}</button> }</div></app-dropdown></div>
+                <div class="filter-field"><span>Initiative</span><app-dropdown [closeOnMenuClick]="true"><button type="button" class="filter-trigger" dropdownTrigger><app-icon name="target-arrow" size="sm"></app-icon><span>{{ filterLabel(initiatives, initiativeFilter, 'All initiatives') }}</span><app-icon name="chevron-down" size="sm"></app-icon></button><div dropdownMenu><button type="button" class="filter-option" (click)="setFilter('initiative', '')">All initiatives</button>@for (initiative of initiatives; track initiative.id) { <button type="button" class="filter-option" [class.selected]="initiativeFilter === initiative.id" (click)="setFilter('initiative', initiative.id)">{{ initiative.name }}</button> }</div></app-dropdown></div>
+            </div>
+        </section>
+    }
+
+    @if (isLoadingTasks) {
+        <app-list-skeleton [mode]="viewMode" [count]="8"></app-list-skeleton>
+    }
+
+    @if (loadingTasksError) {
+        <app-error-state [message]="loadingTasksError" title="Tasks could not be loaded" (retry)="loadTasks()"></app-error-state>
+    }
+
+    @if (!isLoadingTasks && !loadingTasksError && tasks.length === 0 && !hasActiveFilters && !taskSearch) {
+        <app-empty-state
+            icon="checklist"
+            title="Create your first task"
+            description="Add actionable work, assign an owner, connect it to an initiative, and track delivery from start to completion."
+            buttonText="Create Task"
+            (action)="openCreateTaskModal()">
+        </app-empty-state>
+    }
+    @if (!isLoadingTasks && !loadingTasksError && filteredTasks.length === 0 && (hasActiveFilters || taskSearch)) {
+        <app-empty-state icon="search" title="No matching tasks" description="Try changing the search or clearing the selected filters."></app-empty-state>
+    }
+
+    <div class="tasks-list grid" *ngIf="viewMode === 'grid' && !isLoadingTasks && !loadingTasksError && filteredTasks.length > 0">
+        <app-work-item-card
+            *ngFor="let task of filteredTasks"
+            [workItem]="task"
+            itemType="task"
+            [statusLabel]="getCardStatusName(task.statusId)"
+            [assignedToLabel]="getCardUserName(task.assignedToId)"
+            [selected]="selectedTask?.id === task.id"
+            (selectedChange)="selectTask($event)">
+        </app-work-item-card>
+    </div>
+
+    <app-task-board
+        *ngIf="viewMode === 'board' && !isLoadingTasks && !loadingTasksError && tasks.length > 0"
+        [tasks]="filteredTasks"
+        [boardColumns]="filteredTaskBoardColumns"
+        [statuses]="statuses"
+        [initiatives]="initiatives"
+        [users]="users"
+        [movingTaskId]="movingTaskId"
+        [dependencies]="dependencies"
+        (createTask)="openCreateTaskModal($event)"
+        (editTask)="openEditTaskModal($event)"
+        (deleteTask)="openDeleteTaskDialog($event)"
+        (statusChange)="onBoardStatusChange($event)">
+    </app-task-board>
+
+    <app-task-gantt
+        *ngIf="viewMode === 'gantt' && !isLoadingTasks && !loadingTasksError && tasks.length > 0"
+        [tasks]="filteredTasks"
+        (editTask)="openEditTaskModal($event)">
+    </app-task-gantt>
+
+    <app-data-table
+        *ngIf="viewMode === 'list' && !isLoadingTasks && !loadingTasksError && filteredTasks.length > 0"
+        title="Tasks"
+        [rows]="filteredTasks"
+        [columns]="tableColumns"
+        [selectedRowId]="selectedTask?.id || null"
+        (rowSelected)="selectTask($event)">
+        <ng-template appDataTableCell="name" let-task>
+            <div class="task-name">
+                {{ task.name }}
+            </div>
+            <p class="description">
+                {{ task.description }}
+            </p>
+        </ng-template>
+
+        <ng-template appDataTableCell="statusId" let-task>
+            {{ getTaskStatusName(task) }}
+        </ng-template>
+
+        <ng-template appDataTableCell="initiativeId" let-task>
+            {{ getTaskInitiativeName(task) }}
+        </ng-template>
+
+        <ng-template appDataTableCell="assignedToId" let-task>
+            {{ getTaskAssignedToName(task) }}
+        </ng-template>
+
+        <ng-template appDataTableCell="progress" let-task>
+            <div class="progress-wrapper">
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="task.progress"></div>
+                </div>
+                <span>{{ task.progress | number:'1.0-1' }}%</span>
+            </div>
+        </ng-template>
+
+        <ng-template appDataTableCell="endDate" let-task>
+            {{ task.endDate | date:'dd MMM yyyy' }}
+        </ng-template>
+    </app-data-table>
+
+    @if (!isLoadingTasks && !loadingTasksError && totalCount > 0) {
+        <nav class="pagination" aria-label="Tasks pagination"><span>Showing {{ (pageNumber - 1) * pageSize + 1 }}–{{ pageEnd }} of {{ totalCount }}</span><div><button type="button" [disabled]="pageNumber === 1" (click)="goToPage(pageNumber - 1)" aria-label="Previous page"><app-icon name="chevron-left" size="sm"></app-icon></button>@for (page of pageNumbers; track page) { <button type="button" [class.active]="page === pageNumber" [attr.aria-current]="page === pageNumber ? 'page' : null" (click)="goToPage(page)">{{ page }}</button> }<button type="button" [disabled]="pageNumber === totalPages" (click)="goToPage(pageNumber + 1)" aria-label="Next page"><app-icon name="chevron-right" size="sm"></app-icon></button></div></nav>
+    }
+
+    @if (selectedTask; as task) {
+        <aside class="selection-dock" aria-label="Selected task actions" (appClickOutside)="clearTaskSelection()">
+            <div class="selected-item"><span class="selection-check"><i [class]="task.icon?.includes('ti ') ? task.icon : 'ti ti-' + (task.icon || 'checklist')"></i></span><div><small>Selected task</small><strong>{{ task.name }}</strong></div></div>
+            @if (auth.canAccessAi()) {
+                <div class="dock-actions ai-actions"><span class="ai-label"><img src="images/ORQAI.png" alt="">Ask ORQIST</span><button type="button" (click)="openTaskAiChat(task)"><app-icon name="sparkles" size="sm"></app-icon>Improve task</button><button type="button" (click)="analyzeTaskCriticality(task)"><app-icon name="flame" size="sm"></app-icon>Analyze criticality</button></div>
+                <span class="dock-divider"></span>
+            }
+            <div class="dock-actions"><a class="dock-link" [routerLink]="['/tasks', task.id]"><app-icon name="eye" size="sm"></app-icon>View</a><button type="button" (click)="openEditTaskModal(task)"><app-icon name="edit" size="sm"></app-icon>Edit</button><button class="danger" type="button" (click)="openDeleteTaskDialog(task)"><app-icon name="trash" size="sm"></app-icon>Delete</button><button class="close-selection" type="button" aria-label="Clear selection" (click)="clearTaskSelection()"><app-icon name="x" size="sm"></app-icon></button></div>
+        </aside>
+    }
+
+    <app-task-form-modal
+        [isOpen]="isTaskModalOpen"
+        [title]="modalTitle"
+        [actionLabel]="modalActionLabel"
+        [taskForm]="taskForm"
+        [formError]="taskFormError"
+        [statuses]="statuses"
+        [initiatives]="initiatives"
+        [users]="users"
+        [tasks]="tasks"
+        [dependencies]="dependencies"
+        [dependencyTypes]="dependencyTypes"
+        [currentTaskId]="editingTaskId"
+        [canManageDependencies]="auth.isAdmin()"
+        [dependencyError]="dependencyError"
+        [dependencyBusy]="dependencyBusy"
+        [activity]="taskActivity"
+        [activityLoading]="activityLoading"
+        [imagePreviewUrl]="imagePreviewUrl"
+        [imagePreviewAlt]="imagePreviewAlt"
+        [imageValidationError]="imageValidationError"
+        [isSaving]="isSavingTask"
+        [isLoadingLookups]="isLoadingTaskLookups"
+        (closed)="closeTaskModal()"
+        (saved)="saveTask()"
+        (imageSelected)="onImageSelected($event)"
+        (dependencyAdded)="addTaskDependency($event)"
+        (dependencyRemoved)="removeTaskDependency($event)">
+    </app-task-form-modal>
+
+    <app-confirm-dialog
+        [isOpen]="!!taskPendingDelete"
+        title="Delete Task"
+        [message]="deleteTaskMessage"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        [loading]="!!deletingTaskId"
+        (cancelled)="closeDeleteTaskDialog()"
+        (confirmed)="confirmDeleteTask()">
+    </app-confirm-dialog>
+
+    @if (auth.canAccessAi()) {
+    <app-modal [isOpen]="!!selectedAiTask" [title]="aiMode === 'critical' ? 'ORQIST Criticality Analysis' : 'Improve with ORQIST'" size="md" (onClose)="closeAiPanel()">
+        @if (selectedAiTask; as task) {
+            <div class="task-ai-panel">
+                <div class="ai-context"><img src="images/ORQAI.png" alt="ORQIST"><div><span>{{ aiMode === 'critical' ? 'ANALYZING TASK' : 'TASK COPILOT' }}</span><h3>{{ task.name }}</h3><p>{{ getTaskInitiativeName(task) }} · {{ task.progress | number:'1.0-1' }}% complete</p></div></div>
+                @if (aiMode === 'chat') {
+                    <label class="ai-question">Ask about this task<textarea rows="3" [value]="aiQuestion" (input)="aiQuestion = $any($event.target).value" placeholder="What can be improved in this task?"></textarea></label>
+                    <button class="ai-ask-button" type="button" [disabled]="aiLoading || !aiQuestion.trim()" (click)="askAboutTask()"><app-icon name="sparkles" size="sm"></app-icon>{{ aiLoading ? 'ORQIST is thinking...' : 'Ask ORQIST' }}</button>
+                }
+                @if (aiLoading && aiMode === 'critical') { <div class="ai-loading"><span></span>Analyzing this task within its initiative...</div> }
+                @if (aiError) { <div class="ai-message error"><app-icon name="alert-circle" size="sm"></app-icon>{{ aiError }}</div> }
+                @if (aiResponse) { <div class="ai-response">{{ aiResponse }}</div> }
+                @if (!aiLoading && !aiError && !aiResponse && aiMode === 'chat') { <div class="ai-hint"><app-icon name="bulb" size="sm"></app-icon>Ask for clearer scope, better acceptance criteria, delivery risks, or a practical execution plan.</div> }
+            </div>
+        }
+        <div modal-footer><app-button variant="secondary" (click)="closeAiPanel()">Close</app-button></div>
+    </app-modal>
+    }
+
+</div>

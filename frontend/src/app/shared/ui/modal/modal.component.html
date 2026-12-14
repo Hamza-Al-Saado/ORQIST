@@ -1,0 +1,40 @@
+@if (isOpen) {
+  <div
+    class="modal-overlay"
+    (click)="handleOverlayClick($event)"
+  >
+    <section
+      class="modal-panel"
+      [ngClass]="'size-' + size"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="labelledBy"
+      tabindex="-1"
+    >
+      <header class="modal-header">
+        <h2 [id]="labelledBy">
+          {{ title }}
+        </h2>
+
+        @if (showCloseButton) {
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Close modal"
+            (click)="close()"
+          >
+            <app-icon name="x" size="sm"></app-icon>
+          </button>
+        }
+      </header>
+
+      <div class="modal-body">
+        <ng-content></ng-content>
+      </div>
+
+      <footer class="modal-footer">
+        <ng-content select="[modal-footer]"></ng-content>
+      </footer>
+    </section>
+  </div>
+}

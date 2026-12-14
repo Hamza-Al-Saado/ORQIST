@@ -1,0 +1,14 @@
+<div class="orqai-chat" [class.open]="isOpen">
+  @if (isOpen) {
+    <section class="chat-panel" role="dialog" aria-label="Chat with ORQIST">
+      <header><div class="assistant"><img src="images/ORQAI.png" alt=""><div><strong>ORQIST</strong><span><i></i>AI workspace assistant</span></div></div><div class="header-actions"><button type="button" title="Clear conversation" aria-label="Clear conversation" (click)="clear()"><app-icon name="trash" size="sm"></app-icon></button><button type="button" title="Close" aria-label="Close chat" (click)="toggle()"><app-icon name="x" size="sm"></app-icon></button></div></header>
+      <div class="orqai-messages" aria-live="polite">
+        @for (item of messages; track trackMessage($index)) { <div class="message" [class.user]="item.role === 'user'"><span class="message-author">{{ item.role === 'user' ? 'You' : 'ORQIST' }}</span><p>{{ item.content }}</p></div> }
+        @if (isLoading) { <div class="message typing"><span></span><span></span><span></span></div> }
+      </div>
+      @if (errorMessage) { <div class="chat-error"><app-icon name="alert-circle" size="sm"></app-icon>{{ errorMessage }}</div> }
+      <footer><div class="composer"><textarea #messageInput rows="1" maxlength="2000" aria-label="Message ORQIST" [value]="message" (input)="message = $any($event.target).value" (keydown)="onKeydown($event)" placeholder="Ask ORQIST anything..."></textarea><button type="button" [disabled]="!message.trim() || isLoading" aria-label="Send message" (click)="send()"><app-icon name="send" size="sm"></app-icon></button></div><small>Enter to send · Shift + Enter for a new line</small></footer>
+    </section>
+  }
+  <button class="chat-launcher" type="button" [attr.aria-expanded]="isOpen" [attr.aria-label]="isOpen ? 'Close ORQIST chat' : 'Open ORQIST chat'" (click)="toggle()"><img src="images/ORQAI.png" alt=""><span>{{ isOpen ? 'Close' : 'Ask ORQAI' }}</span>@if (!isOpen) { <i></i> }</button>
+</div>

@@ -1,0 +1,89 @@
+.dashboard-shell {
+  display: flex;
+
+  height: 100vh;
+
+  background:
+    var(--color-background);
+
+  overflow: hidden;
+  transition: margin-right .2s ease;
+}
+
+.dashboard-shell.orqai-open .dashboard-main { margin-right: 390px; }
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/* =========================================
+   MAIN
+========================================= */
+
+.dashboard-main {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   CONTENT
+========================================= */
+
+.dashboard-content {
+  flex: 1;
+  min-height: 0;
+
+  padding:
+    var(--page-padding);
+
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+  .dashboard-shell {
+    display: block;
+  }
+
+  .dashboard-main {
+    height: 100vh;
+  }
+
+  .dashboard-shell.orqai-open .dashboard-main { margin-right: 0; }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-sidebar) - 1);
+
+    display: block;
+
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+
+    background: rgba(15, 23, 42, .42);
+    backdrop-filter: blur(2px);
+
+    transition: opacity var(--transition-base);
+  }
+
+  .dashboard-shell.sidebar-open {
+    .sidebar-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .dashboard-content {
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,167 @@
+<div class="dependency-types-container">
+
+    <section class="dependency-types-header">
+        <div class="header-copy">
+            <span class="eyebrow">Task relationships</span>
+            <h1>Dependency Types</h1>
+            <p>
+                Manage dependency type names and descriptions used to describe relationships between tasks.
+            </p>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-label">Total</span>
+                <strong>{{ totalDependencyTypes }}</strong>
+            </div>
+
+            <div class="summary-card highlighted">
+                <span class="summary-label">Described</span>
+                <strong>{{ describedDependencyTypes }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <app-items-toolbar
+        createButtonLabel="New Dependency Type"
+        searchPlaceholder="Search dependency types..."
+        [viewMode]="viewMode"
+        (viewModeChange)="onChangeView($event)"
+        (create)="openCreateDependencyTypeModal()">
+    </app-items-toolbar>
+
+    @if (isLoadingDependencyTypes) {
+        <div class="table-container feedback">
+            <app-loader label="Loading dependency types..." size="md"></app-loader>
+        </div>
+    }
+
+    @if (loadingDependencyTypesError) {
+        <app-error-state [message]="loadingDependencyTypesError" title="Dependency types could not be loaded" (retry)="loadDependencyTypes()"></app-error-state>
+    }
+
+    @if (!isLoadingDependencyTypes && !loadingDependencyTypesError && dependencyTypes.length === 0) {
+        <div class="table-container feedback">No dependency types found.</div>
+    }
+
+    <div class="dependency-types-grid" *ngIf="viewMode === 'grid' && !isLoadingDependencyTypes">
+        <article class="dependency-type-card" *ngFor="let dependencyType of dependencyTypes">
+            <div class="card-top">
+                <span class="type-icon">
+                    <app-icon name="git-branch" size="md"></app-icon>
+                </span>
+
+                <app-dropdown
+                    class="actions-dropdown"
+                    position="right"
+                    [closeOnMenuClick]="true">
+                    <button
+                        type="button"
+                        class="icon-trigger"
+                        aria-label="Dependency type actions"
+                        dropdownTrigger>
+                        <app-icon name="dots-vertical" size="md"></app-icon>
+                    </button>
+
+                    <div dropdownMenu>
+                        <button
+                            type="button"
+                            class="menu-item"
+                            (click)="openEditDependencyTypeModal(dependencyType)">
+                            <app-icon name="edit" size="sm"></app-icon>
+                            <span>Edit</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="menu-item danger"
+                            [disabled]="deletingDependencyTypeId === dependencyType.id"
+                            (click)="openDeleteDependencyTypeDialog(dependencyType)">
+                            <app-icon name="trash" size="sm"></app-icon>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </app-dropdown>
+            </div>
+
+            <div>
+                <h3>{{ dependencyType.name }}</h3>
+                <p>{{ dependencyType.description }}</p>
+            </div>
+        </article>
+    </div>
+
+    <app-data-table
+        *ngIf="viewMode === 'list' && !isLoadingDependencyTypes"
+        title="Dependency Types"
+        [rows]="dependencyTypes"
+        [columns]="tableColumns"
+        [actions]="tableActions">
+        <ng-template appDataTableCell="name" let-dependencyType>
+            <div class="type-name">
+                <app-icon name="git-branch" size="sm"></app-icon>
+                {{ dependencyType.name }}
+            </div>
+        </ng-template>
+    </app-data-table>
+
+    <app-modal
+        [title]="modalTitle"
+        size="md"
+        [isOpen]="isDependencyTypeModalOpen"
+        [closeOnOverlayClick]="true"
+        [showCloseButton]="true"
+        (onClose)="closeDependencyTypeModal()">
+
+        <div class="dependency-type-form">
+            <app-input
+                label="Name"
+                placeholder="Dependency type name"
+                [(ngModel)]="dependencyTypeForm.name">
+            </app-input>
+
+            <app-input
+                label="Description"
+                placeholder="Dependency type description"
+                [(ngModel)]="dependencyTypeForm.description">
+            </app-input>
+        </div>
+
+        @if (dependencyTypeFormError) {
+            <p class="modal-error">
+                <app-icon name="alert-circle" size="sm"></app-icon>{{ dependencyTypeFormError }}
+            </p>
+        }
+
+        <div modal-footer>
+            <app-button
+                variant="secondary"
+                size="md"
+                (click)="closeDependencyTypeModal()">
+                Cancel
+            </app-button>
+
+            <app-button
+                size="md"
+                [disabled]="!isDependencyTypeFormValid"
+                [loading]="isSavingDependencyType"
+                (click)="saveDependencyType()">
+                {{ modalActionLabel }}
+            </app-button>
+        </div>
+
+    </app-modal>
+
+    <app-confirm-dialog
+        [isOpen]="!!dependencyTypePendingDelete"
+        title="Delete Dependency Type"
+        [message]="deleteDependencyTypeMessage"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        [loading]="!!deletingDependencyTypeId"
+        (cancelled)="closeDeleteDependencyTypeDialog()"
+        (confirmed)="confirmDeleteDependencyType()">
+    </app-confirm-dialog>
+
+</div>

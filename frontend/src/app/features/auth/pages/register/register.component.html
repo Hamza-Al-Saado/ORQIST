@@ -1,0 +1,132 @@
+<div class="auth-page">
+  <section class="auth-panel">
+    <div class="brand-mark">
+      <img src="images/ORQIST.png" alt="ORQIST" />
+    </div>
+
+    <div class="panel-content">
+      <span class="eyebrow">
+        <app-icon name="users-plus" size="sm"></app-icon>
+        New client workspace
+      </span>
+
+      <div class="panel-copy">
+        <h1>Build your workspace</h1>
+        <p>
+          Create a private client workspace, then invite your team and manage delivery in one focused place.
+        </p>
+      </div>
+
+      <div class="panel-stats">
+        <div>
+          <strong>Fast</strong>
+          <span>Setup</span>
+        </div>
+        <div>
+          <strong>Clear</strong>
+          <span>Ownership</span>
+        </div>
+        <div>
+          <strong>Live</strong>
+          <span>Progress</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <div class="auth-card">
+      <div class="mobile-brand">
+        <img src="images/ORQIST.png" alt="ORQIST" />
+      </div>
+
+      <header class="auth-header">
+        <p>Client registration</p>
+        <h2>Create your client workspace</h2>
+      </header>
+
+      @if (errorMessage) {
+        <div class="feedback danger">
+          <app-icon name="alert-circle" size="sm"></app-icon>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form
+        class="auth-form"
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+      >
+        <app-input
+          label="Client name"
+          placeholder="Acme Corporation"
+          type="text"
+          formControlName="clientName"
+          [error]="clientNameError"
+        ></app-input>
+
+        <div class="form-grid">
+          <app-input
+            label="Administrator name"
+            placeholder="John Doe"
+            type="text"
+            formControlName="adminName"
+            [error]="adminNameError"
+          ></app-input>
+
+          <app-input
+            label="Phone number"
+            placeholder="123-456-7890"
+            type="tel"
+            formControlName="phoneNumber"
+            [error]="phoneError"
+          ></app-input>
+        </div>
+
+        <app-input
+          label="Email"
+          placeholder="you@example.com"
+          type="email"
+          formControlName="email"
+          [error]="emailError"
+        ></app-input>
+
+        <app-input
+          label="Password"
+          placeholder="Create password"
+          type="password"
+          formControlName="password"
+          [error]="passwordError"
+        ></app-input>
+
+        <app-input
+          label="Confirm password"
+          placeholder="Confirm password"
+          type="password"
+          formControlName="confirmPassword"
+          [error]="confirmPasswordError"
+        ></app-input>
+
+        <label class="check-row">
+          <input type="checkbox" />
+          <span>I agree to the Terms and <a routerLink="/privacy">Privacy Policy</a></span>
+        </label>
+
+        <app-button
+          size="lg"
+          [fullWidth]="true"
+          [loading]="isLoading"
+          [disabled]="isLoading"
+        >
+          Create client workspace
+        </app-button>
+      </form>
+
+      <p class="auth-footer">
+        Already belong to a client?
+        <a routerLink="/auth/login">Sign in</a>
+        · <a routerLink="/privacy">Privacy Policy</a>
+      </p>
+    </div>
+  </section>
+</div>

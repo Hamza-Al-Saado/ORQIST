@@ -1,0 +1,93 @@
+:host {
+  display: block;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* =========================================
+   CARD
+========================================= */
+
+.app-card {
+  position: relative;
+
+  width: 100%;
+
+  border-radius:
+    var(--radius-lg);
+
+  background:
+    var(--color-surface);
+
+  border:
+    1px solid var(--color-border);
+
+  transition:
+    var(--transition-base);
+
+  overflow: hidden;
+}
+
+/* =========================================
+   VARIANTS
+========================================= */
+
+.default {
+  box-shadow:
+    var(--shadow-sm);
+}
+
+.outlined {
+  box-shadow: none;
+}
+
+.elevated {
+  box-shadow:
+    var(--shadow-md);
+}
+
+/* =========================================
+   PADDING
+========================================= */
+
+.padding-sm {
+  padding:
+    var(--space-4);
+}
+
+.padding-md {
+  padding:
+    var(--space-6);
+}
+
+.padding-lg {
+  padding:
+    var(--space-8);
+}
+
+/* =========================================
+   STATES
+========================================= */
+
+.hoverable {
+
+  &:hover {
+
+    transform:
+      translateY(-1px);
+
+    box-shadow:
+      var(--shadow-md);
+
+    border-color:
+      var(--color-border-hover);
+
+  }
+
+}
+
+.clickable {
+  cursor: pointer;
+}

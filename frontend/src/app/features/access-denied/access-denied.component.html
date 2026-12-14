@@ -1,0 +1,45 @@
+<main class="access-denied-page" aria-labelledby="access-denied-title">
+  <section class="access-card">
+    <div class="visual" aria-hidden="true">
+      <span class="visual-glow"></span>
+      <div class="shield">
+        <app-icon name="lock" size="lg"></app-icon>
+      </div>
+      <span class="status-code">403</span>
+    </div>
+
+    <div class="content">
+      <span class="eyebrow">
+        <app-icon name="shield-exclamation" size="sm"></app-icon>
+        Restricted access
+      </span>
+
+      <h1 id="access-denied-title">You don’t have permission to access this page</h1>
+      <p>
+        Your account does not have the required permission to view this section. If you believe this is a mistake, contact your system administrator.
+      </p>
+
+      @if (attemptedUrl) {
+        <div class="attempted-route" dir="ltr">
+          <app-icon name="link" size="sm"></app-icon>
+          <span>{{ attemptedUrl }}</span>
+        </div>
+      }
+
+      <div class="actions">
+        <a class="primary-action" routerLink="/home">
+          <app-icon name="home" size="sm"></app-icon>
+          Back to home
+        </a>
+        <button class="secondary-action" type="button" (click)="goBack()">
+          <app-icon name="arrow-left" size="sm"></app-icon>
+          Go back
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <p class="support-note">
+    Error code <strong>403</strong> · This request was blocked to protect system data
+  </p>
+</main>

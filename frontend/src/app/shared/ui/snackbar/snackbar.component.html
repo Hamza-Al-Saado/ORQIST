@@ -1,0 +1,31 @@
+<div class="snackbar-region" aria-live="assertive" aria-atomic="true">
+  @if (snackbar.current(); as item) {
+    <section
+      class="snackbar"
+      [class]="'snackbar snackbar--' + item.kind"
+      [attr.dir]="'auto'"
+      [style.--snackbar-duration.ms]="item.duration"
+      role="alert"
+    >
+      <div class="snackbar__icon" aria-hidden="true">
+        @switch (item.kind) {
+          @case ('success') { <i class="ti ti-circle-check"></i> }
+          @case ('warning') { <i class="ti ti-alert-triangle"></i> }
+          @case ('info') { <i class="ti ti-info-circle"></i> }
+          @default { <i class="ti ti-alert-circle"></i> }
+        }
+      </div>
+
+      <div class="snackbar__content">
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.message }}</p>
+      </div>
+
+      <button type="button" class="snackbar__close" (click)="snackbar.dismiss(item.id)" aria-label="Dismiss notification">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+
+      <span class="snackbar__progress" aria-hidden="true"></span>
+    </section>
+  }
+</div>

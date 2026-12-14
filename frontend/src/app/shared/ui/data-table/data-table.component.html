@@ -1,0 +1,77 @@
+<div class="table-container">
+    <div class="table-header">
+        <h2>{{ title }}</h2>
+        <span>{{ rows.length }} Records</span>
+    </div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                @for (column of columns; track column.key) {
+                    <th>{{ column.label }}</th>
+                }
+
+                @if (hasActions) {
+                    <th>Actions</th>
+                }
+            </tr>
+        </thead>
+
+        <tbody>
+            @for (row of rows; track row['id'] || $index) {
+                <tr [class.selected-row]="selectedRowId === row['id']" [attr.aria-selected]="selectedRowId === row['id']"
+                    tabindex="0" (click)="selectRow(row)" (keydown)="onRowKeydown($event, row)">
+                    @for (column of columns; track column.key) {
+                        <td [ngClass]="column.cellClass">
+                            @if (getCellTemplate(column.key); as cellTemplate) {
+                                <ng-container
+                                    [ngTemplateOutlet]="cellTemplate.templateRef"
+                                    [ngTemplateOutletContext]="{
+                                        $implicit: row,
+                                        row: row,
+                                        value: getValue(row, column.key)
+                                    }">
+                                </ng-container>
+                            } @else {
+                                {{ getValue(row, column.key) }}
+                            }
+                        </td>
+                    }
+
+                    @if (hasActions) {
+                        <td>
+                            <app-dropdown (click)="$event.stopPropagation()"
+                                class="actions-dropdown"
+                                position="right"
+                                [closeOnMenuClick]="true">
+                                <button
+                                    type="button"
+                                    class="icon-trigger"
+                                    aria-label="Row actions"
+                                    dropdownTrigger>
+                                    <app-icon name="dots-vertical" size="md"></app-icon>
+                                </button>
+
+                                <div dropdownMenu>
+                                    @for (action of actions; track action.label) {
+                                        <button
+                                            type="button"
+                                            class="menu-item"
+                                            [class.danger]="action.variant === 'danger'"
+                                            [disabled]="isActionDisabled(action, row)"
+                                            (click)="runAction(action, row)">
+                                            @if (action.icon) {
+                                                <app-icon [name]="action.icon" size="sm"></app-icon>
+                                            }
+                                            <span>{{ action.label }}</span>
+                                        </button>
+                                    }
+                                </div>
+                            </app-dropdown>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

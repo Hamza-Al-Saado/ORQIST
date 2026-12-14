@@ -1,0 +1,226 @@
+<div class="statuses-container">
+
+    <section class="statuses-header">
+        <div class="header-copy">
+            <span class="eyebrow">Task workflow</span>
+            <h1>Statuses</h1>
+            <p>
+                Manage task status labels, descriptions, and visual colors used across execution views.
+            </p>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-label">Total</span>
+                <strong>{{ totalStatuses }}</strong>
+            </div>
+
+            <div class="summary-card">
+                <span class="summary-label">Active Labels</span>
+                <strong>{{ activeStatuses }}</strong>
+            </div>
+
+            <div class="summary-card highlighted">
+                <span class="summary-label">Colors</span>
+                <strong>{{ uniqueColors }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <app-items-toolbar
+        createButtonLabel="New Status"
+        searchPlaceholder="Search statuses..."
+        [viewMode]="viewMode"
+        (viewModeChange)="onChangeView($event)"
+        (create)="openCreateStatusModal()">
+    </app-items-toolbar>
+
+    @if (isLoadingStatuses) {
+        <div class="table-container feedback">
+            <app-loader label="Loading statuses..." size="md"></app-loader>
+        </div>
+    }
+
+    @if (loadingStatusesError) {
+        <app-error-state [message]="loadingStatusesError" title="Statuses could not be loaded" (retry)="loadStatuses()"></app-error-state>
+    }
+
+    @if (!isLoadingStatuses && !loadingStatusesError && statuses.length === 0) {
+        <div class="table-container feedback">No statuses found.</div>
+    }
+
+    <div class="statuses-grid" *ngIf="viewMode === 'grid' && !isLoadingStatuses">
+        <article class="status-card" *ngFor="let status of statuses">
+            <span
+                class="status-color-bar"
+                [style.background]="status.color">
+            </span>
+
+            <div class="status-top">
+                <!-- <span class="color-dot" [style.background]="status.color"></span> -->
+
+                <div>
+                <h3>{{ status.name }}</h3>
+                <p>{{ status.description }}</p>
+            </div>
+
+                <app-dropdown
+                    class="actions-dropdown"
+                    position="right"
+                    [closeOnMenuClick]="true">
+                    <button
+                        type="button"
+                        class="icon-trigger"
+                        aria-label="Status actions"
+                        dropdownTrigger>
+                        <app-icon name="dots-vertical" size="md"></app-icon>
+                    </button>
+
+                    <div dropdownMenu>
+                        <button
+                            type="button"
+                            class="menu-item"
+                            (click)="openEditStatusModal(status)">
+                            <app-icon name="edit" size="sm"></app-icon>
+                            <span>Edit</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="menu-item danger"
+                            [disabled]="deletingStatusId === status.id"
+                            (click)="openDeleteStatusDialog(status)">
+                            <app-icon name="trash" size="sm"></app-icon>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </app-dropdown>
+            </div>
+
+            <div class="color-chip">
+                <span class="color-preview" [style.background]="status.color"></span>
+                {{ status.color }}
+            </div>
+        </article>
+    </div>
+
+    <app-data-table
+        *ngIf="viewMode === 'list' && !isLoadingStatuses"
+        title="Statuses"
+        [rows]="statuses"
+        [columns]="tableColumns"
+        [actions]="tableActions">
+        <ng-template appDataTableCell="name" let-status>
+            <div class="status-name">
+                <span class="color-dot small" [style.background]="status.color"></span>
+                {{ status.name }}
+            </div>
+        </ng-template>
+
+        <ng-template appDataTableCell="color" let-status>
+            <span class="color-chip compact">
+                <span class="color-preview" [style.background]="status.color"></span>
+                {{ status.color }}
+            </span>
+        </ng-template>
+    </app-data-table>
+
+    <app-modal
+        [title]="modalTitle"
+        size="md"
+        [isOpen]="isCreateStatusModalOpen"
+        [closeOnOverlayClick]="true"
+        [showCloseButton]="true"
+        (onClose)="closeCreateStatusModal()">
+
+        <div class="status-form">
+            <app-input
+                label="Name"
+                placeholder="Status name"
+                [(ngModel)]="createStatusForm.name">
+            </app-input>
+
+            <app-input
+                label="Description"
+                placeholder="Status description"
+                [(ngModel)]="createStatusForm.description">
+            </app-input>
+
+            <div>
+                <span class="summary-label">Color</span>
+
+                <app-dropdown
+                    position="left"
+                    [closeOnMenuClick]="true">
+                    <button
+                        type="button"
+                        class="select-trigger"
+                        dropdownTrigger>
+                        <span class="color-select-value">
+                            @if (createStatusForm.color) {
+                                <span
+                                    class="color-preview"
+                                    [style.background]="createStatusForm.color">
+                                </span>
+                            }
+                            {{ selectedColorName }}
+                        </span>
+                    </button>
+
+                    <div dropdownMenu>
+                        @for (option of colorOptions; track option.color) {
+                            <button
+                                type="button"
+                                class="menu-item"
+                                [class.active]="option.color === createStatusForm.color"
+                                (click)="selectColor(option)">
+                                <span
+                                    class="color-preview"
+                                    [style.background]="option.color">
+                                </span>
+                                <span>{{ option.name }}</span>
+                            </button>
+                        }
+                    </div>
+                </app-dropdown>
+            </div>
+        </div>
+
+        @if (createStatusError) {
+            <p class="modal-error">
+                <app-icon name="alert-circle" size="sm"></app-icon>{{ createStatusError }}
+            </p>
+        }
+
+        <div modal-footer>
+            <app-button
+                variant="secondary"
+                size="md"
+                (click)="closeCreateStatusModal()">
+                Cancel
+            </app-button>
+
+            <app-button
+                size="md"
+                [disabled]="!isCreateStatusFormValid"
+                [loading]="isSavingStatus"
+                (click)="saveStatus()">
+                {{ modalActionLabel }}
+            </app-button>
+        </div>
+
+    </app-modal>
+
+    <app-confirm-dialog
+        [isOpen]="!!statusPendingDelete"
+        title="Delete Status"
+        [message]="deleteStatusMessage"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        [loading]="!!deletingStatusId"
+        (cancelled)="closeDeleteStatusDialog()"
+        (confirmed)="confirmDeleteStatus()">
+    </app-confirm-dialog>
+
+</div>

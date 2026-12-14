@@ -1,0 +1,5 @@
+<section class="error-state" [attr.data-kind]="resolvedKind" role="alert" aria-live="polite">
+  <div class="error-visual" aria-hidden="true"><span class="visual-ring"></span><span class="visual-icon"><app-icon [name]="icon" size="lg"></app-icon></span></div>
+  <div class="error-copy"><span class="error-label">Unable to complete request</span><h2>{{ heading }}</h2><p>{{ message }}</p></div>
+  @if (showRetry) { <button type="button" (click)="retry.emit()"><app-icon name="refresh" size="sm"></app-icon>{{ retryLabel }}</button> }
+</section>

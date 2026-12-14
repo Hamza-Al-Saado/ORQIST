@@ -1,0 +1,113 @@
+<aside
+  class="sidebar"
+  [class.is-collapsed]="isCollapsed"
+  [class.is-mobile-open]="isMobileOpen"
+>
+
+  <!-- Brand ORQIST -->
+  <div class="sidebar-brand">
+
+    <div class="brand-logo">
+      <img src="images/ORQIST.png" alt="logo">
+    </div>
+
+    <div class="brand-content">
+
+      <h3>
+        ORQIST
+      </h3>
+
+      <p>
+        AI Workspace
+      </p>
+
+    </div>
+
+    <button
+      class="mobile-close"
+      type="button"
+      aria-label="Close sidebar"
+      (click)="closeRequested.emit()"
+    >
+      <app-icon name="x" size="sm"></app-icon>
+    </button>
+
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+
+    @for (
+      item of navigation;
+      track item.route
+    ) {
+
+      @if (item.section) {
+        <span class="nav-section-label">{{ item.section }}</span>
+      }
+
+      <a
+        [routerLink]="item.route"
+
+        routerLinkActive="active"
+
+        class="sidebar-link"
+        [class.ai-featured]="item.featured"
+        [title]="item.label"
+        (click)="navigationSelected.emit()"
+      >
+
+        @if (item.brandImage) {
+          <img class="nav-brand-icon" [src]="item.brandImage" alt="">
+        } @else {
+          <app-icon [name]="item.icon" [size]="isCollapsed ? 'md' : 'sm'"></app-icon>
+        }
+
+        <span>
+          {{ item.label }}
+        </span>
+
+      </a>
+
+    }
+
+  </nav>
+
+     <!-- Footer -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">
+          <span>{{ userInitials }}</span>
+        </div>
+      
+        <div class="user-details">
+            <h4>{{ userName }}</h4>
+            <p>{{ userRole }}</p>
+        </div>
+
+        <div class="footer-actions">
+          <button
+            class="sidebar-toggle-btn"
+            type="button"
+            [title]="toggleLabel"
+            [attr.aria-label]="toggleLabel"
+            (click)="toggleRequested.emit()"
+          >
+            <app-icon [name]="toggleIcon" size="sm"></app-icon>
+          </button>
+
+          <button
+            class="logout-btn"
+            type="button"
+            title="Logout"
+            aria-label="Logout"
+            (click)="logout()"
+          >
+            <app-icon name="logout" size="sm"></app-icon>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+</aside>

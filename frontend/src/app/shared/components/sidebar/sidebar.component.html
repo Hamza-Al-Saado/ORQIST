@@ -1,0 +1,78 @@
+<nav class="sidebar">
+
+    <!-- Logo -->
+    <div class="logo">
+        <img src="images/ORQIST.png" alt="ORQIST logo">
+        <span>ORQIST</span>
+    </div>
+    <!-- Search -->
+    <div class="search">
+        <mat-icon>search</mat-icon>
+        <input placeholder="Search..." aria-label="Search navigation" />
+    </div>
+
+    <!-- Menu -->
+    <div class="section">
+        <p class="section-title">MAIN MENU</p>
+
+        <a routerLink="/dashboard" routerLinkActive="active">
+            <mat-icon>grid_view</mat-icon>
+            Dashboard
+        </a>
+
+        <a routerLink="/tasks" routerLinkActive="active">
+            <mat-icon>task</mat-icon>
+            Tasks
+        </a>
+
+        <a routerLink="/initiatives" routerLinkActive="active">
+            <mat-icon>bolt</mat-icon>
+            Initiatives
+        </a>
+
+        <a routerLink="/cases" routerLinkActive="active">
+            <mat-icon>inventory_2</mat-icon>
+            Status Management
+        </a>
+
+        <a routerLink="/users" routerLinkActive="active">
+            <mat-icon>group</mat-icon>
+            User Management
+        </a>
+
+        <a routerLink="/roles" routerLinkActive="active">
+            <mat-icon>shield</mat-icon>
+            Role Management
+        </a>
+
+        <a routerLink="/dependencies" routerLinkActive="active">
+            <mat-icon>share</mat-icon>
+            Task Dependencies
+        </a>
+    </div>
+
+    <!-- System -->
+    <div class="section">
+        <p class="section-title">SYSTEM</p>
+
+        <a routerLink="/settings">
+            <mat-icon>settings</mat-icon>
+            Settings
+        </a>
+    </div>
+
+    <!-- Profile -->
+    <div class="profile">
+        <img src="https://i.pravatar.cc/40" />
+
+        <div class="info">
+            <span class="name">John Doe</span>
+            <span class="role">Admin</span>
+        </div>
+
+        <button class="logout">
+            <mat-icon>logout</mat-icon>
+        </button>
+    </div>
+
+</nav>

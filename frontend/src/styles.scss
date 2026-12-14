@@ -1,0 +1,58 @@
+/* =========================================
+   ABSTRACTS
+========================================= */
+
+@use './styles/abstracts/tokens';
+@use './styles/list-pages';
+
+/* =========================================
+   BASE
+========================================= */
+
+@use './styles/base/reset';
+@use './styles/base/fonts';
+@use './styles/base/global';
+@use '@worktile/gantt/styles/index';
+
+/* You can add global styles to this file, and also import other style files */
+html, body { height: 100%; }
+
+app-initiatives app-modal .modal-panel{width:920px;max-width:92vw;border-radius:22px;background:#fff;box-shadow:0 24px 80px rgba(15,23,42,.22)}
+app-initiatives app-modal .modal-header{height:96px;align-items:flex-start;padding:28px 32px;background:linear-gradient(90deg,#f3efff 0%,#eefbff 100%);border-bottom:1px solid #e6e8f0}
+app-initiatives app-modal .modal-header h2{color:#0f172a;font-size:24px;font-weight:700;line-height:32px}
+app-initiatives app-modal .modal-header h2::after{content:"Add a new initiative to track and manage your goals.";display:block;color:#64748b;font-size:15px;font-weight:400;line-height:22px}
+app-initiatives app-modal .modal-close{width:40px;height:40px;border-radius:999px;background:rgba(226,232,240,.58);color:#475569}
+app-initiatives app-modal .modal-close:hover{background:rgba(124,92,255,.12);color:#7C5CFF}
+app-initiatives app-modal .modal-body{padding:28px 32px 24px;background:#fff}
+app-initiatives app-modal .modal-footer{height:84px;gap:12px;padding:18px 32px;border-top:1px solid #e6e8f0;background:#fff}
+app-initiatives app-modal .modal-footer .app-button{height:48px;padding:0 24px;border-radius:12px;font-size:15px;font-weight:700}
+app-initiatives app-modal .modal-footer app-button:last-child .app-button{background:linear-gradient(90deg,#7c3aed 0%,#a855f7 100%);color:#fff}
+app-initiatives app-modal .modal-footer app-button:first-child .app-button{background:#fff;border:1px solid #dbe3ef;color:#0f172a}
+
+@media (max-width:768px){
+    app-initiatives app-modal .modal-panel{width:96vw;border-radius:18px}
+    app-initiatives app-modal .modal-body{padding:22px}
+}
+
+app-tasks app-modal .modal-panel{width:min(100%,1280px);max-width:96vw;border-radius:28px;background:#fff;box-shadow:0 24px 80px rgba(15,23,42,.22)}
+app-tasks app-modal .modal-header{min-height:132px;align-items:flex-start;padding:38px 58px 28px 92px;background:linear-gradient(90deg,#f3efff 0%,#eefbff 100%);border-bottom:1px solid #e6e8f0}
+app-tasks app-modal .modal-header h2{position:relative;color:#0f172a;font-size:28px;font-weight:800;line-height:34px}
+app-tasks app-modal .modal-header h2::before{content:"\ea5e";position:absolute;top:3px;left:-60px;color:#7C5CFF;font-family:"tabler-icons";font-size:42px;font-weight:400;line-height:1}
+app-tasks app-modal .modal-header h2::after{content:"Add a new task and organize your work efficiently.";display:block;margin-top:6px;color:#475569;font-size:17px;font-weight:400;line-height:24px}
+app-tasks app-modal .modal-close{width:48px;height:48px;border-radius:999px;background:rgba(226,232,240,.58);color:#475569}
+app-tasks app-modal .modal-close:hover{background:rgba(124,92,255,.12);color:#7C5CFF}
+app-tasks app-modal .modal-body{padding:34px 32px 24px;background:#fff}
+app-tasks app-modal .modal-footer{height:84px;gap:12px;padding:18px 32px;border-top:1px solid #e6e8f0;background:#fff}
+app-tasks app-modal .modal-footer .app-button{height:48px;padding:0 24px;border-radius:16px;font-size:15px;font-weight:700}
+app-tasks app-modal .modal-footer app-button:last-child .app-button{min-width:198px;background:linear-gradient(90deg,#7c3aed 0%,#a855f7 100%);color:#fff;box-shadow:0 14px 26px rgba(124,92,255,.26)}
+app-tasks app-modal .modal-footer app-button:first-child .app-button{min-width:106px;background:#fff;border:1px solid #dbe3ef;color:#0f172a}
+
+@media (max-width:768px){
+    app-tasks app-modal .modal-panel{width:96vw;border-radius:18px}
+    app-tasks app-modal .modal-header{min-height:112px;padding:26px 24px 24px 76px}
+    app-tasks app-modal .modal-header h2{font-size:24px}
+    app-tasks app-modal .modal-header h2::before{left:-52px}
+    app-tasks app-modal .modal-body{padding:22px}
+}
+/* Consistent inline feedback inside forms and dialogs. */
+.modal-error:has(app-icon) { display: flex; align-items: center; gap: .45rem; }

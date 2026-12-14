@@ -1,0 +1,18 @@
+:host { display: grid; width: 100%; min-height: clamp(18rem,42vh,30rem); place-items: center; padding: 1.5rem; }
+.error-state { display: grid; width: min(100%,34rem); place-items: center; gap: 1.1rem; padding: 2.4rem 2rem; border: 1px solid #fee2e2; border-radius: 1.5rem; background: radial-gradient(circle at 50% 0,rgba(254,226,226,.58),transparent 42%),#fff; box-shadow: 0 18px 48px rgba(15,23,42,.07); text-align: center; }
+.error-visual { position: relative; display: grid; width: 5.25rem; height: 5.25rem; place-items: center; }
+.visual-ring { position: absolute; inset: 0; border: 1px solid #fecaca; border-radius: 1.7rem; background: rgba(254,242,242,.82); transform: rotate(8deg); }
+.visual-icon { position: relative; display: grid; width: 3.65rem; height: 3.65rem; place-items: center; border-radius: 1.15rem; background: linear-gradient(145deg,#ef4444,#dc2626); color: #fff; box-shadow: 0 .8rem 1.8rem rgba(220,38,38,.22); }
+.error-copy { display: grid; justify-items: center; gap: .4rem; }
+.error-label { color: #dc2626; font-size: .65rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+h2 { margin: 0; color: var(--color-text-primary); font-size: clamp(1.2rem,2vw,1.55rem); }
+p { margin: 0; max-width: 27rem; color: var(--color-text-secondary); font-size: .86rem; line-height: 1.65; }
+button { display: inline-flex; min-height: 2.65rem; align-items: center; justify-content: center; gap: .45rem; padding: 0 1.1rem; border: 1px solid #e2e8f0; border-radius: .8rem; background: #fff; color: var(--color-text-primary); font: inherit; font-size: .78rem; font-weight: 700; box-shadow: 0 5px 14px rgba(15,23,42,.06); cursor: pointer; transition: border-color .18s ease,color .18s ease,transform .18s ease; }
+button:hover { border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-1px); }
+.error-state[data-kind='connection'] { border-color: #dbeafe; background: radial-gradient(circle at 50% 0,rgba(219,234,254,.65),transparent 42%),#fff; }
+.error-state[data-kind='connection'] .visual-ring { border-color: #bfdbfe; background: #eff6ff; }
+.error-state[data-kind='connection'] .visual-icon { background: linear-gradient(145deg,#3b82f6,#2563eb); box-shadow: 0 .8rem 1.8rem rgba(37,99,235,.22); }
+.error-state[data-kind='connection'] .error-label { color: #2563eb; }
+.error-state[data-kind='forbidden'] .visual-icon { background: linear-gradient(145deg,#f59e0b,#d97706); }
+.error-state[data-kind='validation'] .visual-icon { background: linear-gradient(145deg,#f97316,#ea580c); }
+@media (max-width:560px) { :host { min-height: 17rem; padding: 1rem; }.error-state { padding: 2rem 1.15rem; border-radius: 1.2rem; } }

@@ -1,0 +1,26 @@
+<main class="home-page">
+  <section class="hero-panel">
+    <div class="hero-copy"><span class="eyebrow"><i></i> ORQIST WORKSPACE</span><h1>{{ greeting }}, {{ auth.displayName }}.</h1><p>Here is what is happening across your workspace today.</p>
+      <div class="hero-actions"><a routerLink="/tasks" class="primary-action"><app-icon name="plus"></app-icon>Create task</a>@if (auth.canAccessAi()) { <a routerLink="/ai" class="ai-action"><img src="images/ORQAI.png" alt="">Plan with AI</a> }<a routerLink="/dashboard" class="text-action">View analytics <app-icon name="arrow-right"></app-icon></a></div>
+    </div>
+    <div class="progress-orbit"><div class="orbit-ring" [style.--progress]="averageProgress"><strong>{{ averageProgress }}%</strong><span>portfolio<br>progress</span></div><span class="orbit-note"><app-icon name="trending-up"></app-icon> Live workspace health</span></div>
+  </section>
+
+  <section class="metric-grid" [class.loading]="isLoading" [style.grid-template-columns]="auth.canAccessAi() ? null : 'repeat(3, minmax(0, 1fr))'">
+    <article><span class="metric-icon violet"><app-icon name="folder"></app-icon></span><div><small>Active initiatives</small><strong>{{ activeInitiatives }}</strong><p>{{ initiatives.length }} total initiatives</p></div></article>
+    <article><span class="metric-icon green"><app-icon name="circle-check"></app-icon></span><div><small>Tasks completed</small><strong>{{ completedTasks }}</strong><p>of {{ tasks.length }} total tasks</p></div></article>
+    <article [class.alert-card]="overdueTasks > 0"><span class="metric-icon red"><app-icon name="clock-exclamation"></app-icon></span><div><small>Need attention</small><strong>{{ overdueTasks }}</strong><p>overdue tasks</p></div></article>
+    @if (auth.canAccessAi()) { <article><span class="metric-icon ai"><app-icon name="sparkles"></app-icon></span><div><small>AI contribution</small><strong>{{ aiContribution }}%</strong><p>of tasks AI-assisted</p></div></article> }
+  </section>
+
+  <div class="content-grid" [style.grid-template-columns]="auth.canAccessAi() ? null : 'minmax(0, 1fr)'">
+    <section class="panel attention-panel"><header><div><span class="section-kicker">FOCUS</span><h2>What needs your attention</h2></div><a routerLink="/tasks">View all <app-icon name="arrow-right"></app-icon></a></header>
+      <div class="task-list">@for (task of attentionTasks; track task.id) {<a routerLink="/tasks" class="task-row"><span class="task-mark" [style.background]="task.color || '#7c5cff'"><app-icon [name]="task.icon || 'checklist'"></app-icon></span><div class="task-copy"><strong>{{ task.name }}</strong><span>{{ task.initiativeName || 'Workspace task' }}</span></div><span class="date-chip" [class.overdue]="isOverdue(task)"><app-icon name="calendar"></app-icon>{{ task.endDate | date:'MMM d' }}</span><div class="mini-progress"><i [style.width.%]="task.progress"></i></div><b>{{ task.progress || 0 }}%</b></a>} @empty {<div class="empty-state"><app-icon name="circle-check"></app-icon><strong>Everything is on track</strong><span>No open tasks need attention.</span></div>}</div>
+    </section>
+    @if (auth.canAccessAi()) { <aside class="ai-spotlight"><div class="ai-glow"></div><img src="images/ORQAI.png" alt="ORQIST AI"><span class="section-kicker">AI COPILOT</span><h2>Turn an idea into an execution plan.</h2><p>Generate initiatives and tasks, then uncover delivery risks in one guided workspace.</p><a routerLink="/ai">Open ORQIST Assistant <app-icon name="arrow-up-right"></app-icon></a><div class="ai-capabilities"><span>Generate</span><span>Analyze</span><span>Prioritize</span></div></aside> }
+  </div>
+
+  <section class="panel portfolio-panel"><header><div><span class="section-kicker">PORTFOLIO</span><h2>Initiative pulse</h2></div><a routerLink="/initiatives">Manage initiatives <app-icon name="arrow-right"></app-icon></a></header>
+    <div class="initiative-grid">@for (item of featuredInitiatives; track item.id) {<a routerLink="/initiatives" class="initiative-card"><span class="initiative-icon" [style.color]="item.color" [style.background]="(item.color || '#7c5cff') + '16'"><app-icon [name]="item.icon || 'target-arrow'"></app-icon></span><div class="initiative-heading"><h3>{{ item.name }}</h3><span>{{ item.statusName || 'Active' }}</span></div><p>{{ item.description }}</p><div class="initiative-progress"><div><span>Progress</span><strong>{{ item.progress }}%</strong></div><i><b [style.width.%]="item.progress" [style.background]="item.color"></b></i></div></a>}</div>
+  </section>
+</main>

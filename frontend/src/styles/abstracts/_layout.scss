@@ -1,0 +1,30 @@
+:root {
+
+  --sidebar-width: 280px;
+
+  --header-height: 72px;
+
+  --page-padding: 2rem;
+
+/* =========================================
+   Z-INDEX
+========================================= */
+  --z-dropdown: 100;
+  --z-sidebar: 200;
+  --z-overlay: 400;
+  --z-modal: 500;
+  --z-toast: 700;
+
+/* =========================================
+   INPUT SYSTEM
+========================================= */
+--input-height: 3rem;
+
+--input-radius: 1rem;
+
+--input-border: #e2e8f0;
+
+--input-focus-ring:
+  0 0 0 4px rgba(79,70,229,.1);
+  
+}

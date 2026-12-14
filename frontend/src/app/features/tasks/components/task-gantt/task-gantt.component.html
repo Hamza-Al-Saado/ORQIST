@@ -1,0 +1,103 @@
+<section class="gantt-card" aria-label="Task timeline">
+    <header class="gantt-header">
+        <div class="header-main">
+            <div class="title-icon" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
+            <div>
+                <span class="eyebrow">Project timeline</span>
+                <h2>Task schedule</h2>
+                <p>Track delivery dates, ownership, and progress across all tasks.</p>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <span class="scale-label">Timeline scale</span>
+            <div class="scale-switcher" role="group" aria-label="Timeline scale">
+                <button type="button" [class.active]="scale === 'day'" [attr.aria-pressed]="scale === 'day'" (click)="setScale('day')">Day</button>
+                <button type="button" [class.active]="scale === 'week'" [attr.aria-pressed]="scale === 'week'" (click)="setScale('week')">Week</button>
+                <button type="button" [class.active]="scale === 'month'" [attr.aria-pressed]="scale === 'month'" (click)="setScale('month')">Month</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="gantt-summary" aria-label="Schedule overview">
+        <div class="summary-item">
+            <span class="summary-icon scheduled" aria-hidden="true"></span>
+            <div>
+                <span>Scheduled</span>
+                <strong>{{ scheduledTasksCount }} tasks</strong>
+            </div>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-item">
+            <span class="summary-icon completed" aria-hidden="true"></span>
+            <div>
+                <span>Completed</span>
+                <strong>{{ completedTasksCount }} tasks</strong>
+            </div>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-item range">
+            <span class="summary-icon calendar" aria-hidden="true"></span>
+            <div>
+                <span>Schedule range</span>
+                <strong>{{ dateRangeLabel }}</strong>
+            </div>
+        </div>
+        <span class="interaction-hint">Click a task to edit</span>
+    </div>
+
+    <div class="gantt-scroll" [style.height.px]="ganttHeight">
+        <ngx-gantt
+            [items]="items"
+            [viewType]="viewType"
+            [start]="timelineStart"
+            [end]="timelineEnd"
+            [styles]="styles"
+            [showTodayLine]="true"
+            [draggable]="false"
+            [selectable]="true"
+            [disabledLoadOnScroll]="true"
+            (barClick)="onBarClick($event)">
+
+            <ngx-gantt-table
+                [width]="480"
+                [draggable]="false"
+                (itemClick)="onTableItemClick($event)">
+
+                <ngx-gantt-column name="Task" width="220px">
+                    <ng-template #cell let-item="item">
+                        <div class="task-cell" [title]="item.title">
+                            <span class="task-color" [style.background]="item.origin.color || '#7c5cff'"></span>
+                            <div class="task-copy">
+                                <strong>{{ item.title }}</strong>
+                                <small>{{ item.origin.progress }}% complete</small>
+                            </div>
+                        </div>
+                    </ng-template>
+                </ngx-gantt-column>
+
+                <ngx-gantt-column name="Status" width="120px">
+                    <ng-template #cell let-item="item">
+                        <div class="table-cell">
+                            <span class="status-pill" [title]="getStatus(item.origin)">
+                                {{ getStatus(item.origin) }}
+                            </span>
+                        </div>
+                    </ng-template>
+                </ngx-gantt-column>
+
+                <ngx-gantt-column name="Assignee" width="140px">
+                    <ng-template #cell let-item="item">
+                        <div class="table-cell">
+                            <span class="assignee" [title]="getAssignee(item.origin)">
+                                {{ getAssignee(item.origin) }}
+                            </span>
+                        </div>
+                    </ng-template>
+                </ngx-gantt-column>
+            </ngx-gantt-table>
+        </ngx-gantt>
+    </div>
+</section>

@@ -1,0 +1,31 @@
+<div class="dropdown">
+
+  <!-- Trigger -->
+  <div #triggerElement class="dropdown-trigger" (click)="toggle()">
+    <ng-content select="[dropdownTrigger]"></ng-content>
+  </div>
+
+  <!-- Menu -->
+  @if (isOpen()) {
+    <div
+      #menuElement
+      popover="manual"
+      class="dropdown-menu"
+      [class.left]="position === 'left'"
+      [class.opens-up]="menuPosition().opensUp"
+      [class.position-ready]="menuPosition().ready"
+      [style.top.px]="menuPosition().top"
+      [style.left.px]="menuPosition().left"
+      [style.width.px]="menuPosition().width"
+      [style.max-height.px]="menuPosition().maxHeight"
+      (click)="onMenuClick($event)"
+    >
+
+      <ng-content
+        select="[dropdownMenu]"
+      ></ng-content>
+
+    </div>
+  }
+
+</div>

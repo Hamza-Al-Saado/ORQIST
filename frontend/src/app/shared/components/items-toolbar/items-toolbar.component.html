@@ -1,0 +1,111 @@
+<div class="toolbar">
+
+    <!-- LEFT SECTION -->
+
+    <div class="view-toggle">
+
+        <button class="toggle-btn" [class.active]="viewMode === 'grid'" (click)="changeView('grid')">
+
+            <span class="icon">
+                <app-icon name="layout-grid" size="sm"></app-icon>
+            </span>
+            Grid
+        </button>
+
+        @if (showBoardView) {
+            <button class="toggle-btn" [class.active]="viewMode === 'board'" (click)="changeView('board')">
+
+                <span class="icon">
+                    <app-icon name="layout-kanban" size="sm"></app-icon>
+                </span>
+                Board
+            </button>
+        }
+
+        @if (showGanttView) {
+            <button
+                class="toggle-btn"
+                [class.active]="viewMode === 'gantt'"
+                (click)="changeView('gantt')">
+
+                <span class="icon">
+                    <app-icon name="timeline" size="sm"></app-icon>
+                </span>
+                Gantt
+            </button>
+        }
+
+        <button class="toggle-btn" [class.active]="viewMode === 'list'" (click)="changeView('list')">
+
+            <span class="icon">
+                <app-icon name="list" size="sm"></app-icon>
+            </span>
+            List
+        </button>
+
+    </div>
+
+    <!-- RIGHT SECTION -->
+
+    <div class="toolbar-actions">
+
+        <!-- Search -->
+
+        @if (search.observed) {
+        <div class="search-box">
+
+            <span class="search-icon">
+                <app-icon name="search" size="sm"></app-icon>
+            </span>
+
+            <input
+                type="text"
+                [attr.aria-label]="searchPlaceholder"
+                [(ngModel)]="searchValue"
+                [placeholder]="searchPlaceholder"
+                (input)="onSearch()">
+
+        </div>
+        }
+
+        <!-- Filter -->
+
+        @if (filter.observed) {
+        <button class="secondary-btn" [class.active]="filterActive" [attr.aria-expanded]="filterExpanded" (click)="onFilter()">
+
+            <app-icon [name]="filterActive ? 'filter-check' : 'filter'" size="sm"></app-icon>
+            <span>{{ filterLabel }}</span>
+
+        </button>
+        }
+
+        <!-- Sort -->
+
+        @if (sort.observed) {
+        <button class="secondary-btn" (click)="onSort()">
+
+            <app-icon name="sort-ascending" size="sm"></app-icon>
+            <span>Sort</span>
+
+        </button>
+        }
+
+        <!-- Create -->
+
+        @if (aiActionLabel) {
+            <button class="ai-action-btn" type="button" (click)="aiAction.emit()">
+                <img src="images/ORQAI.png" alt="">
+                {{ aiActionLabel }}
+            </button>
+        }
+
+        <button class="primary-btn" (click)="onCreate()">
+
+            <app-icon name="plus" size="sm"></app-icon>
+            {{ createButtonLabel }}
+
+        </button>
+
+    </div>
+
+</div>

@@ -1,0 +1,135 @@
+:host {
+  display: inline-flex;
+}
+
+.app-button {
+  border: none;
+  outline: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+
+  border-radius: 1rem;
+
+  font-family: var(--font-family-en);
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .1s ease;
+
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+  }
+
+  &:active {
+    transform: scale(.98);
+  }
+}
+
+/* =========================================
+   VARIANTS
+========================================= */
+
+.primary {
+  background:
+    linear-gradient(
+      135deg,
+      #4f46e5,
+      #7c3aed
+    );
+
+  color: white;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+}
+
+.secondary {
+  background: white;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+
+  &:hover:not(:disabled) {
+    background: #f8fafc;
+  }
+}
+
+.danger {
+  background: #ef4444;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #dc2626;
+  }
+}
+
+.ghost {
+  background: transparent;
+  color: #475569;
+
+  &:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+}
+
+/* =========================================
+   SIZES
+========================================= */
+
+.sm {
+  height: 2.25rem;
+  padding: 0 .9rem;
+  font-size: .85rem;
+}
+
+.md {
+  height: 2.75rem;
+  padding: 0 1.2rem;
+  font-size: .92rem;
+}
+
+.lg {
+  height: 3rem;
+  padding: 0 1.5rem;
+  font-size: .95rem;
+}
+
+/* =========================================
+   UTILITIES
+========================================= */
+
+.full-width {
+  width: 100%;
+}
+
+/* =========================================
+   SPINNER
+========================================= */
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+
+  border-radius: 50%;
+
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: white;
+
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

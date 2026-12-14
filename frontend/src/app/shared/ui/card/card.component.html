@@ -1,0 +1,18 @@
+<div
+  class="app-card"
+
+  [class.default]="variant === 'default'"
+  [class.outlined]="variant === 'outlined'"
+  [class.elevated]="variant === 'elevated'"
+
+  [class.padding-sm]="padding === 'sm'"
+  [class.padding-md]="padding === 'md'"
+  [class.padding-lg]="padding === 'lg'"
+
+  [class.hoverable]="hoverable"
+  [class.clickable]="clickable"
+>
+
+  <ng-content></ng-content>
+
+</div>

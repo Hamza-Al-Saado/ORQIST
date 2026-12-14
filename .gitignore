@@ -1,0 +1,42 @@
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# .NET
+backend/**/bin/
+backend/**/obj/
+
+backend/TaskFlow.API/appsettings.Development.json
+backend/TaskFlow.API/Properties/PublishProfiles/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# User-specific files
+*.user
+*.suo
+
+# Sensitive configuration
+backend/**/Properties/PublishProfiles/
+backend/**/appsettings.Development.json
+
+# Environment secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,110 @@
+:host {
+  display: inline-flex;
+}
+
+/* =========================================
+   BADGE
+========================================= */
+
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+
+  font-family:
+    var(--font-family-en);
+
+  font-weight:
+    var(--font-weight-medium);
+
+  white-space: nowrap;
+
+  transition:
+    var(--transition-base);
+}
+
+/* =========================================
+   ROUNDED
+========================================= */
+
+.rounded {
+  border-radius: 999px;
+}
+
+/* =========================================
+   SIZES
+========================================= */
+
+.sm {
+  height: 1.5rem;
+
+  padding:
+    0 var(--space-2);
+
+  font-size:
+    .75rem;
+}
+
+.md {
+  height: 1.8rem;
+
+  padding:
+    0 var(--space-3);
+
+  font-size:
+    .82rem;
+}
+
+/* =========================================
+   VARIANTS
+========================================= */
+
+.primary {
+  background:
+    var(--color-primary-light);
+
+  color:
+    var(--color-primary);
+}
+
+.secondary {
+  background:
+    var(--color-secondary-light);
+
+  color:
+    var(--color-secondary);
+}
+
+.success {
+  background:
+    var(--color-success-light);
+
+  color:
+    var(--color-success);
+}
+
+.warning {
+  background:
+    var(--color-warning-light);
+
+  color:
+    var(--color-warning);
+}
+
+.danger {
+  background:
+    var(--color-danger-light);
+
+  color:
+    var(--color-danger);
+}
+
+.neutral {
+  background:
+    var(--color-surface-secondary);
+
+  color:
+    var(--color-text-secondary);
+}

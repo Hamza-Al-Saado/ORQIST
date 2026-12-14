@@ -1,0 +1,193 @@
+.dependency-types-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.dependency-types-header {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.header-copy {
+    max-width: 620px;
+
+    h1 {
+        margin-top: var(--space-2);
+        color: var(--color-text-primary);
+        font-size: var(--text-h2);
+        font-weight: var(--font-weight-semibold);
+        line-height: 1.15;
+    }
+
+    p {
+        margin-top: var(--space-3);
+        color: var(--color-text-secondary);
+        font-size: var(--text-body-lg);
+    }
+}
+
+.eyebrow {
+    color: var(--color-primary);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(112px, 1fr));
+    gap: var(--space-3);
+    min-width: min(100%, 260px);
+}
+
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 112px;
+    padding: var(--space-4);
+    background: var(--color-surface-secondary);
+    border-radius: var(--radius-md);
+
+    strong {
+        color: var(--color-text-primary);
+        font-size: 1.65rem;
+        font-weight: var(--font-weight-semibold);
+        line-height: 1;
+    }
+}
+
+.summary-card.highlighted {
+    background: var(--color-primary);
+
+    .summary-label,
+    strong {
+        color: white;
+    }
+}
+
+.summary-label {
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-medium);
+}
+
+.dependency-types-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
+.dependency-type-card,
+.table-container {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.dependency-type-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 210px;
+    padding: var(--space-5);
+
+    h3 {
+        color: var(--color-text-primary);
+        font-size: 1.05rem;
+        font-weight: var(--font-weight-semibold);
+    }
+
+    p {
+        margin-top: var(--space-2);
+        color: var(--color-text-secondary);
+    }
+}
+
+.card-top,
+.type-name {
+    display: flex;
+    align-items: center;
+}
+
+.card-top {
+    justify-content: space-between;
+}
+
+.type-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.id-chip {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 999px;
+    background: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    white-space: nowrap;
+}
+
+.table-container {
+    padding: var(--space-5);
+    overflow-x: auto;
+}
+
+.type-name {
+    gap: var(--space-2);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.dependency-type-form {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.modal-error {
+    color: var(--color-danger);
+}
+
+@media (max-width: 1400px) {
+    .dependency-types-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .dependency-types-header {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 992px) {
+    .dependency-types-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .dependency-types-grid,
+    .summary-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    .dependency-types-header {
+        padding: var(--space-5);
+    }
+}

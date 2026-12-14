@@ -1,0 +1,152 @@
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(14px);
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+/* Logo */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: #2c7be5;
+}
+
+.logo img {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    object-fit: contain;
+    padding: 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    background: #2c7be5;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+/* Search */
+.search {
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.search mat-icon {
+    color: #9ca3af;
+}
+
+.search input {
+    border: none;
+    outline: none;
+    background: transparent;
+    margin-left: 8px;
+    width: 100%;
+    color: #111;
+}
+
+/* Section */
+.section {
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 10px;
+}
+
+/* Links */
+a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #4b5563;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+a mat-icon {
+    font-size: 20px;
+}
+
+/* Hover */
+a:hover {
+    background: rgba(44, 123, 229, 0.08);
+    color: #2c7be5;
+}
+
+/* Active */
+a.active {
+    background: rgba(44, 123, 229, 0.15);
+    color: #2c7be5;
+    font-weight: 500;
+}
+
+/* Profile */
+.profile {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.name {
+    font-size: 14px;
+    color: #111;
+}
+
+.role {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Logout */
+.logout {
+    background: transparent;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.logout:hover {
+    color: #ef4444;
+}

@@ -1,0 +1,25 @@
+<button
+  class="app-button"
+  [class.primary]="variant === 'primary'"
+  [class.secondary]="variant === 'secondary'"
+  [class.danger]="variant === 'danger'"
+  [class.ghost]="variant === 'ghost'"
+
+  [class.sm]="size === 'sm'"
+  [class.md]="size === 'md'"
+  [class.lg]="size === 'lg'"
+
+  [class.full-width]="fullWidth"
+
+  [disabled]="disabled || loading"
+>
+
+  @if (loading) {
+
+    <span class="spinner"></span>
+
+  }
+
+  <ng-content></ng-content>
+
+</button>

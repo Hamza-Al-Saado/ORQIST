@@ -1,0 +1,8 @@
+<section class="skeleton" [class]="'skeleton ' + mode" aria-label="Loading content" aria-busy="true">
+  @for (item of placeholders; track item) {
+    <article class="placeholder">
+      <i class="visual"></i>
+      <div class="lines"><i></i><i></i><i></i></div>
+    </article>
+  }
+</section>
